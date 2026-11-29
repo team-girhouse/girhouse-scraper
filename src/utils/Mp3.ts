@@ -53,6 +53,33 @@ export const readWav = (wav: Buffer) => {
 };
 
 /**
+ * Wraps raw 16-bit PCM samples in a WAV header, as some voice models send them bare.
+ * @param pcm The little-endian 16-bit samples.
+ * @param format The samples' format.
+ * @param format.sampleRate Samples a second.
+ * @param format.channels Mono or stereo.
+ * @returns The WAV file.
+ */
+export const pcmToWav = (pcm: Buffer, format: { sampleRate: number; channels: number }) => {
+  const header = Buffer.alloc(44);
+  header.write('RIFF', 0, 'ascii');
+  header.writeUInt32LE(36 + pcm.length, 4);
+  header.write('WAVE', 8, 'ascii');
+  header.write('fmt ', 12, 'ascii');
+  header.writeUInt32LE(16, 16);
+  header.writeUInt16LE(1, 20);
+  header.writeUInt16LE(format.channels, 22);
+  header.writeUInt32LE(format.sampleRate, 24);
+  header.writeUInt32LE(format.sampleRate * 2 * format.channels, 28);
+  header.writeUInt16LE(2 * format.channels, 32);
+  header.writeUInt16LE(16, 34);
+  header.write('data', 36, 'ascii');
+  header.writeUInt32LE(pcm.length, 40);
+
+  return Buffer.concat([header, pcm]);
+};
+
+/**
  * Reads what lame hands back as plain bytes: signed ones, whatever its types say.
  * @param part An encoded block.
  * @returns The same bytes.

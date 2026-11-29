@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { mp3Seconds, trimSilence, voiceToMp3, wavToMp3 } from './Mp3';
+import { mp3Seconds, pcmToWav, trimSilence, voiceToMp3, wavToMp3 } from './Mp3';
 
 /**
  * Builds a 16-bit PCM WAV of a tone.
@@ -21,22 +21,7 @@ const toneWav = (options: { seconds: number; sampleRate: number; channels: numbe
     }
   }
 
-  const header = Buffer.alloc(44);
-  header.write('RIFF', 0, 'ascii');
-  header.writeUInt32LE(36 + data.length, 4);
-  header.write('WAVE', 8, 'ascii');
-  header.write('fmt ', 12, 'ascii');
-  header.writeUInt32LE(16, 16);
-  header.writeUInt16LE(1, 20);
-  header.writeUInt16LE(options.channels, 22);
-  header.writeUInt32LE(options.sampleRate, 24);
-  header.writeUInt32LE(options.sampleRate * 2 * options.channels, 28);
-  header.writeUInt16LE(2 * options.channels, 32);
-  header.writeUInt16LE(16, 34);
-  header.write('data', 36, 'ascii');
-  header.writeUInt32LE(data.length, 40);
-
-  return Buffer.concat([header, data]);
+  return pcmToWav(data, options);
 };
 
 describe('Mp3', () => {

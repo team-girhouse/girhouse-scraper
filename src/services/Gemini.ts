@@ -1,6 +1,7 @@
 import * as z from 'zod';
 import { Env } from '@/libs/Env';
 import { requireEnv } from '@/utils/Helpers';
+import { pcmToWav } from '@/utils/Mp3';
 
 const GEMINI_INTERACTIONS_URL = 'https://generativelanguage.googleapis.com/v1beta/interactions';
 
@@ -28,7 +29,38 @@ export class GeminiRateLimitError extends Error {
   override name = 'GeminiRateLimitError';
 }
 
-const contentSchema = z.object({ type: z.string(), data: z.string().nullish() });
+const contentSchema = z.object({
+  type: z.string(),
+  data: z.string().nullish(),
+  // `audio/wav` on the 3.8 models; bare 16-bit PCM, such as `audio/L16;codec=pcm;rate=24000`, on the older ones
+  mime_type: z.string().nullish(),
+  sample_rate: z.number().nullish(),
+  channels: z.number().nullish(),
+});
+
+/** The rate the older models send their bare PCM at when they do not say. */
+const PCM_SAMPLE_RATE = 24_000;
+
+/**
+ * Reads the audio Gemini sent as a WAV file, adding the header when it came as bare PCM.
+ * @param audio The audio part of the answer.
+ * @param audio.data The file or the samples, base64-encoded.
+ * @returns The WAV file.
+ */
+const toWav = (audio: z.infer<typeof contentSchema> & { data: string }) => {
+  const file = Buffer.from(audio.data, 'base64');
+
+  if (!audio.mime_type?.toLowerCase().startsWith('audio/l16')) {
+    return file;
+  }
+
+  const rate = /rate=(\d+)/u.exec(audio.mime_type)?.[1];
+
+  return pcmToWav(file, {
+    sampleRate: audio.sample_rate ?? (rate ? Number(rate) : PCM_SAMPLE_RATE),
+    channels: audio.channels ?? 1,
+  });
+};
 
 const responseSchema = z.object({
   steps: z.array(z.object({ type: z.string(), content: z.array(contentSchema).nullish() })),
@@ -91,7 +123,7 @@ const speakWithModel = async (options: SpeakOptions, model: (typeof TTS_MODELS)[
     throw new Error('Gemini sent no audio');
   }
 
-  return Buffer.from(audio.data, 'base64');
+  return toWav({ ...audio, data: audio.data });
 };
 
 /**
