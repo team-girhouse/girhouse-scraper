@@ -26,6 +26,12 @@ const STATUS_FROM_CATEGORY: Record<ReplyCategory, ClassifiedReplyStatus> = {
 };
 
 /**
+ * States a lead reaches by asking for the demo in the ads funnel form, with no reply to classify.
+ * An email lead in them always has a classified reply, so the category decides for them first.
+ */
+export const DEMO_REQUESTED_STATES = ['demo_sent', 'demo_viewed', 'call_booked'] as const;
+
+/**
  * Turns the category of a conversation's latest reply into the status shown.
  * @param state The conversation state.
  * @param category The category of the latest reply, or null when it is not classified.
@@ -40,7 +46,12 @@ export const toReplyStatus = (
   }
 
   // A stop caught before any classification still means no
-  return state === 'stop' ? 'not_interested' : 'pending';
+  if (state === 'stop') {
+    return 'not_interested';
+  }
+
+  // Asking for the demo in the funnel form is a yes
+  return DEMO_REQUESTED_STATES.some((option) => option === state) ? 'interested' : 'pending';
 };
 
 /**

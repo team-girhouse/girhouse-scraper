@@ -28,6 +28,10 @@ describe('ReplyStatus', () => {
       expect(toReplyStatus('stop', null)).toBe('not_interested');
     });
 
+    it('shows a funnel lead with a demo as interested', () => {
+      expect(toReplyStatus('demo_viewed', null)).toBe('interested');
+    });
+
     it('shows an unclassified reply as pending', () => {
       expect(toReplyStatus('replied', null)).toBe('pending');
     });

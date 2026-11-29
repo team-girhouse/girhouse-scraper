@@ -777,6 +777,7 @@
     "fact_follow_ups_sent": "Follow-up inviati",
     "fact_nurturing_sent": "Email di nurturing inviate",
     "replies_title": "Risposte",
+    "funnel_no_emails": "Nessuna email: il lead ha chiesto la demo dal modulo delle ads e la riceve su WhatsApp.",
     "badge_auto_reply": "Risposta automatica",
     "instantly_label": "Instantly: {label}",
     "classification_meta": "Confidenza {confidence}% · {source}",

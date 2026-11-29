@@ -204,6 +204,7 @@ const ItemHeader = (props: { item: ThreadItem; detail: Detail }) => {
  * @returns The thread.
  */
 export const ConversationThread = (props: { detail: Detail }) => {
+  const t = useTranslations('ReplyDetailPage');
   const thread = buildThread(props.detail);
   const latestInboundId = props.detail.messages.at(-1)?.message.id;
   const open = thread
@@ -215,6 +216,14 @@ export const ConversationThread = (props: { detail: Detail }) => {
     thread.at(-1)?.kind !== 'inbound' &&
     !NO_NUDGE_STATES.has(props.detail.conversation.state) &&
     !props.detail.outbound.some((email) => PENDING_STATUSES.has(email.status));
+
+  // A lead from the ads funnel asked for the demo in a form: no email, the demo went on WhatsApp
+  if (
+    thread.length === 0 &&
+    props.detail.events.some(({ event }) => event.type === 'funnel_demo_requested')
+  ) {
+    return <p className="text-sm text-muted-foreground">{t('funnel_no_emails')}</p>;
+  }
 
   return (
     <div>

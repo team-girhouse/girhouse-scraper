@@ -29,7 +29,7 @@ import {
 import type { ConversationState, ReplyCategory } from '@/utils/ReplyRouting';
 import { decideState, needsAnswer } from '@/utils/ReplyRouting';
 import type { ClassifiedReplyStatus } from '@/utils/ReplyStatus';
-import { categoriesShowing, toReplyStatus } from '@/utils/ReplyStatus';
+import { categoriesShowing, DEMO_REQUESTED_STATES, toReplyStatus } from '@/utils/ReplyStatus';
 import {
   ACCENTED_LETTERS,
   PLAIN_LETTERS,
@@ -594,10 +594,13 @@ const replyStatusSql = (status: ClassifiedReplyStatus) => {
       latestCategory,
       categoriesShowing({ status, categories: replyCategoryEnum.enumValues }),
     ),
-    // Same rule as `toReplyStatus`: a stop caught before any classification
-    status === 'not_interested'
-      ? and(eq(conversationSchema.state, 'stop'), sql`${latestCategory} is null`)
-      : undefined,
+    // Same rules as `toReplyStatus`: a stop caught before any classification, and a funnel lead
+    and(
+      status === 'not_interested'
+        ? eq(conversationSchema.state, 'stop')
+        : inArray(conversationSchema.state, [...DEMO_REQUESTED_STATES]),
+      sql`${latestCategory} is null`,
+    ),
   );
 };
 

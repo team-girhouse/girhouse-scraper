@@ -777,6 +777,7 @@
     "fact_follow_ups_sent": "Follow-ups sent",
     "fact_nurturing_sent": "Nurturing emails sent",
     "replies_title": "Replies",
+    "funnel_no_emails": "No emails: the lead asked for the demo in the ads form and gets it on WhatsApp.",
     "badge_auto_reply": "Auto-reply",
     "instantly_label": "Instantly: {label}",
     "classification_meta": "{confidence}% confidence · {source}",
