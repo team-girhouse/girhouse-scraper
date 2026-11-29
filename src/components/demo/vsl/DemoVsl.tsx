@@ -1317,7 +1317,7 @@ export const DemoVsl = (
             ? t('pricing_video_headline')
             : t.rich(startCopy.headline, {
                 company: data.company,
-                b: (chunks) => <span className="text-(--demo-primary)">{chunks}</span>,
+                b: (chunks) => <span className="text-(--demo-primary-ink)">{chunks}</span>,
               })}
         </h1>
 

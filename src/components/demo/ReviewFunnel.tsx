@@ -98,7 +98,7 @@ export const ReviewFunnel = (props: {
             ))}
           </div>
           {rating === null && (
-            <p className="animate-pulse text-xs font-medium text-(--demo-primary)">
+            <p className="animate-pulse text-xs font-medium text-(--demo-primary-ink)">
               {t('funnel_try')}
             </p>
           )}
@@ -154,7 +154,7 @@ export const ReviewFunnel = (props: {
           onClick={() => {
             setTapped('cleared');
           }}
-          className="mx-auto flex items-center gap-1.5 text-sm font-medium text-(--demo-primary)"
+          className="mx-auto flex items-center gap-1.5 text-sm font-medium text-(--demo-primary-ink)"
         >
           <RotateCcw className="size-3.5" />
           {t('funnel_retry')}

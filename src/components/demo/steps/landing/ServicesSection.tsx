@@ -23,13 +23,13 @@ const ServiceCards = (props: { services: Services }) => (
           key={service.name}
           className="space-y-2 rounded-(--demo-radius) border border-neutral-200 bg-white p-5 transition-shadow hover:shadow-md"
         >
-          <span className="flex size-10 items-center justify-center rounded-xl bg-(--demo-accent)/15 text-(--demo-primary)">
+          <span className="flex size-10 items-center justify-center rounded-xl bg-(--demo-accent)/15 text-(--demo-primary-ink)">
             <Icon className="size-5" />
           </span>
           <div className="flex items-start justify-between gap-3">
             <p className="font-semibold">{service.name}</p>
             {service.price && (
-              <span className="shrink-0 rounded-full bg-(--demo-primary)/10 px-2.5 py-0.5 text-xs font-semibold text-(--demo-primary)">
+              <span className="shrink-0 rounded-full bg-(--demo-primary)/10 px-2.5 py-0.5 text-xs font-semibold text-(--demo-primary-ink)">
                 {service.price}
               </span>
             )}
@@ -57,7 +57,9 @@ const ServiceList = (props: { services: Services }) => (
           <p className="font-(family-name:--demo-heading) text-lg font-semibold">{service.name}</p>
           <span className="flex-1 border-b border-dotted border-neutral-300" />
           {service.price && (
-            <span className="shrink-0 font-semibold text-(--demo-primary)">{service.price}</span>
+            <span className="shrink-0 font-semibold text-(--demo-primary-ink)">
+              {service.price}
+            </span>
           )}
         </div>
         {service.description && (
@@ -85,7 +87,7 @@ const ServiceNumbers = (props: { services: Services }) => (
           <p className="font-semibold">
             {service.name}
             {service.price && (
-              <span className="ml-2 text-sm font-normal text-(--demo-primary)">
+              <span className="ml-2 text-sm font-normal text-(--demo-primary-ink)">
                 {service.price}
               </span>
             )}

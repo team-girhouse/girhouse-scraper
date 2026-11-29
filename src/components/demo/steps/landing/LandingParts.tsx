@@ -14,7 +14,7 @@ import type { DemoPhoto } from '../LandingStep';
  */
 export const SectionHeading = (props: { kicker: string; title: string; centered?: boolean }) => (
   <div className={props.centered ? 'space-y-1 text-center' : 'space-y-1'}>
-    <p className="text-xs font-semibold tracking-widest text-(--demo-primary) uppercase">
+    <p className="text-xs font-semibold tracking-widest text-(--demo-primary-ink) uppercase">
       {props.kicker}
     </p>
     <h4 className="font-(family-name:--demo-heading) text-2xl font-bold tracking-tight md:text-3xl">

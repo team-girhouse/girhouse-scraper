@@ -25,7 +25,7 @@ export const CrmContactBar = (props: { data: DemoSnapshot }) => {
 
   return (
     <div className="flex flex-wrap items-center gap-4 rounded-2xl border border-neutral-200 bg-white p-4 shadow-sm">
-      <span className="flex size-12 items-center justify-center rounded-full bg-(--demo-primary)/10 text-(--demo-primary)">
+      <span className="flex size-12 items-center justify-center rounded-full bg-(--demo-primary)/10 text-(--demo-primary-ink)">
         <UserRound className="size-6" />
       </span>
       <div className="min-w-0">
@@ -40,7 +40,7 @@ export const CrmContactBar = (props: { data: DemoSnapshot }) => {
         {tags.slice(0, shown).map((tag) => (
           <span
             key={tag}
-            className="animate-pop rounded-full bg-(--demo-primary)/10 px-2.5 py-1 text-xs font-medium text-(--demo-primary)"
+            className="animate-pop rounded-full bg-(--demo-primary)/10 px-2.5 py-1 text-xs font-medium text-(--demo-primary-ink)"
           >
             {tag}
           </span>
@@ -83,7 +83,7 @@ export const CrmProfile = (props: { data: DemoSnapshot }) => {
       label: t('crm_appointment'),
       value: slot,
       icon: CalendarCheck,
-      tint: 'bg-(--demo-primary)/10 text-(--demo-primary)',
+      tint: 'bg-(--demo-primary)/10 text-(--demo-primary-ink)',
     },
     {
       label: t('crm_note_title'),

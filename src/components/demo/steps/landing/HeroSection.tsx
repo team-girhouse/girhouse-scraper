@@ -84,7 +84,7 @@ const SplitHero = (props: HeroProps) => {
     <div className="grid items-center gap-10 bg-(--demo-surface) px-6 py-12 md:grid-cols-2 md:px-12 md:py-[min(4rem,5svh)]">
       <div className="space-y-5 md:space-y-[min(1.25rem,2.2svh)]">
         {data.city && (
-          <span className="inline-flex items-center gap-1.5 rounded-full bg-(--demo-primary)/10 px-3 py-1 text-xs font-medium text-(--demo-primary)">
+          <span className="inline-flex items-center gap-1.5 rounded-full bg-(--demo-primary)/10 px-3 py-1 text-xs font-medium text-(--demo-primary-ink)">
             <MapPin className="size-3.5" />
             {data.city}
           </span>
@@ -176,7 +176,7 @@ const EditorialHero = (props: HeroProps) => {
       <div className="grid gap-6 md:grid-cols-[1.4fr_1fr] md:items-end">
         <div className="space-y-4">
           {data.city && (
-            <p className="flex items-center gap-1.5 text-xs font-semibold tracking-widest text-(--demo-primary) uppercase">
+            <p className="flex items-center gap-1.5 text-xs font-semibold tracking-widest text-(--demo-primary-ink) uppercase">
               <MapPin className="size-3.5" />
               {data.city}
             </p>
@@ -242,7 +242,7 @@ const TrustBar = (props: { reviews: DemoReviews }) => {
         {t('landing_trust_whatsapp')}
       </span>
       <span className="flex items-center gap-2 text-neutral-600">
-        <CalendarCheck className="size-4 text-(--demo-primary)" />
+        <CalendarCheck className="size-4 text-(--demo-primary-ink)" />
         {t('landing_trust_booking')}
       </span>
     </div>

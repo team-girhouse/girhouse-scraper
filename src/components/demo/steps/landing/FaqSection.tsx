@@ -20,7 +20,7 @@ export const FaqSection = (props: { data: DemoSnapshot }) => {
           <details key={faq.question} open={index === 0} className="group px-5 py-4">
             <summary className="flex cursor-pointer list-none items-center justify-between gap-4 font-semibold">
               {faq.question}
-              <ChevronDown className="size-4 shrink-0 text-(--demo-primary) transition-transform group-open:rotate-180" />
+              <ChevronDown className="size-4 shrink-0 text-(--demo-primary-ink) transition-transform group-open:rotate-180" />
             </summary>
             <p className="pt-2 text-sm leading-relaxed text-neutral-600">{faq.answer}</p>
           </details>

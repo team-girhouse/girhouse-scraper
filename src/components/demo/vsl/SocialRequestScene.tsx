@@ -49,7 +49,7 @@ export const SocialRequestScene = (props: {
 
           {shown >= 2 && (
             <div className="flex animate-pop flex-col items-end gap-1">
-              <span className="text-[11px] font-semibold text-(--demo-primary)">
+              <span className="text-[11px] font-semibold text-(--demo-primary-ink)">
                 {t('video_social_auto')}
               </span>
               <p className="max-w-[85%] rounded-2xl rounded-br-sm bg-gradient-to-br from-[#4f5bd5] to-[#962fbf] px-3 py-2 text-sm text-white">

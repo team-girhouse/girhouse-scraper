@@ -14,7 +14,7 @@ import { getDemoPage } from '@/libs/Demos';
 import { getDemoPhotos, getDemoVoices } from '@/libs/DemoVsl';
 import enMessages from '@/locales/en.json';
 import { AppConfig } from '@/utils/AppConfig';
-import { readableTextColor } from '@/utils/Colors';
+import { readableInkColor, readableTextColor } from '@/utils/Colors';
 import { demoLanguageOf } from '@/utils/DemoLanguage';
 import { DEMO_STEPS } from '@/utils/DemoStats';
 import { DemoSlugValidation } from '@/validations/DemoValidation';
@@ -131,6 +131,8 @@ export default async function DemoPage(props: DemoPageProps) {
   const brandStyle: Record<string, string> = {
     '--demo-primary': data.primaryColor,
     '--demo-on-primary': readableTextColor(data.primaryColor),
+    // Text in the brand colour on light backgrounds: darker when the brand is too light to read
+    '--demo-primary-ink': readableInkColor(data.primaryColor),
   };
 
   // Links already sent may name version A or B; a new demo only has its video

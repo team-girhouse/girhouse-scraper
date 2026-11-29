@@ -15,7 +15,7 @@ export const ReviewsScene = (props: { company: string; customer: string }) => {
   return (
     <div className="mx-auto max-w-xl space-y-5 rounded-3xl bg-white p-6 shadow-2xl ring-1 ring-neutral-200 md:p-8">
       <div className="space-y-1 text-center">
-        <p className="text-xs font-semibold tracking-wider text-(--demo-primary) uppercase">
+        <p className="text-xs font-semibold tracking-wider text-(--demo-primary-ink) uppercase">
           {t('funnel_kicker')}
         </p>
         <h2 className="text-2xl font-bold tracking-tight">{t('funnel_title')}</h2>

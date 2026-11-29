@@ -1,5 +1,11 @@
 import { describe, expect, it } from 'vitest';
-import { isUsableBrandColor, normalizeHex, readableTextColor, rgbToHex } from './Colors';
+import {
+  isUsableBrandColor,
+  normalizeHex,
+  readableInkColor,
+  readableTextColor,
+  rgbToHex,
+} from './Colors';
 
 describe('Colors', () => {
   it('normalises short and upper-case hex colours', () => {
@@ -22,5 +28,16 @@ describe('Colors', () => {
   it('picks white text on dark colours and dark text on light ones', () => {
     expect(readableTextColor('#24336b')).toBe('#ffffff');
     expect(readableTextColor('#f4d03f')).toBe('#111827');
+  });
+
+  it('keeps a dark brand colour as the text colour', () => {
+    expect(readableInkColor('#24336b')).toBe('#24336b');
+  });
+
+  it('darkens a yellow brand colour until text in it reads on white', () => {
+    const ink = readableInkColor('#fff35c');
+
+    expect(ink).not.toBe('#fff35c');
+    expect(readableTextColor(ink)).toBe('#ffffff');
   });
 });

@@ -104,7 +104,7 @@ export const CrmPipeline = (props: { data: DemoSnapshot }) => {
             {t('crm_phone_example')}
           </p>
           {service && (
-            <p className="rounded-md bg-(--demo-primary)/10 px-2 py-1 text-xs font-medium text-(--demo-primary)">
+            <p className="rounded-md bg-(--demo-primary)/10 px-2 py-1 text-xs font-medium text-(--demo-primary-ink)">
               {service}
             </p>
           )}

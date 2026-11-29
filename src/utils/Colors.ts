@@ -54,14 +54,47 @@ export const isUsableBrandColor = (hex: string) => {
 };
 
 /**
- * Picks the text colour that reads on a background.
- * @param hex The six-digit hex background.
- * @returns Near-black on light backgrounds, white on dark ones.
+ * Measures how bright a colour looks, as WCAG counts it.
+ * @param hex A six-digit hex colour.
+ * @returns The relative luminance, from 0 (black) to 1 (white).
  */
-export const readableTextColor = (hex: string) => {
+const luminanceOf = (hex: string) => {
   const [r = 0, g = 0, b = 0] = toChannels(hex).map((channel) =>
     channel <= 0.04 ? channel / 12.92 : ((channel + 0.055) / 1.055) ** 2.4,
   );
 
-  return 0.2126 * r + 0.7152 * g + 0.0722 * b > 0.4 ? '#111827' : '#ffffff';
+  return 0.2126 * r + 0.7152 * g + 0.0722 * b;
+};
+
+/**
+ * Picks the text colour that reads on a background.
+ * @param hex The six-digit hex background.
+ * @returns Near-black on light backgrounds, white on dark ones.
+ */
+export const readableTextColor = (hex: string) => (luminanceOf(hex) > 0.4 ? '#111827' : '#ffffff');
+
+/** The contrast WCAG asks of small text against its background. */
+const TEXT_CONTRAST = 4.5;
+
+/**
+ * Darkens a brand colour until text in it reads on white, so a yellow brand still writes.
+ * @param hex A six-digit hex colour.
+ * @returns The colour itself when it already reads, or the nearest darker shade that does.
+ */
+export const readableInkColor = (hex: string) => {
+  const channels = toChannels(hex);
+
+  for (let shade = 1; shade > 0; shade -= 0.05) {
+    const candidate = rgbToHex({
+      r: (channels[0] ?? 0) * shade * 255,
+      g: (channels[1] ?? 0) * shade * 255,
+      b: (channels[2] ?? 0) * shade * 255,
+    });
+
+    if (1.05 / (luminanceOf(candidate) + 0.05) >= TEXT_CONTRAST) {
+      return candidate;
+    }
+  }
+
+  return '#111827';
 };

@@ -37,7 +37,7 @@ export const AboutSection = (props: {
       </div>
       {props.gallery.length > 0 && (
         <div className="space-y-3">
-          <p className="text-xs font-semibold tracking-widest text-(--demo-primary) uppercase">
+          <p className="text-xs font-semibold tracking-widest text-(--demo-primary-ink) uppercase">
             {t('landing_gallery_title')}
           </p>
           <div className="grid grid-cols-2 gap-3 md:grid-cols-4">

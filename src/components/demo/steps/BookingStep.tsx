@@ -265,7 +265,7 @@ export const BookingStep = (props: {
             <button
               type="submit"
               disabled={isBusy}
-              className={`h-13 w-full rounded-2xl font-semibold disabled:opacity-60 ${props.isOfferFirst ? 'border-2 border-(--demo-primary) text-(--demo-primary)' : 'bg-(--demo-primary) text-(--demo-on-primary) shadow-lg'}`}
+              className={`h-13 w-full rounded-2xl font-semibold disabled:opacity-60 ${props.isOfferFirst ? 'border-2 border-(--demo-primary) text-(--demo-primary-ink)' : 'bg-(--demo-primary) text-(--demo-on-primary) shadow-lg'}`}
             >
               {isBusy ? t('booking_loading') : t('booking_phone_submit')}
             </button>
@@ -294,7 +294,7 @@ export const BookingStep = (props: {
                   className="flex animate-pop items-center gap-3 rounded-2xl border-2 border-(--demo-primary)/30 bg-(--demo-primary)/5 p-4 text-left font-semibold transition hover:border-(--demo-primary)"
                   style={{ animationDelay: `${index * 150}ms` }}
                 >
-                  <CalendarCheck className="size-5 shrink-0 text-(--demo-primary)" />
+                  <CalendarCheck className="size-5 shrink-0 text-(--demo-primary-ink)" />
                   <span className="first-letter:uppercase">{slotLabel(slot)}</span>
                 </button>
               ))}
@@ -337,7 +337,7 @@ export const BookingStep = (props: {
                 onClick={() => {
                   setShowAll(true);
                 }}
-                className="text-sm font-medium text-(--demo-primary) underline-offset-4 hover:underline"
+                className="text-sm font-medium text-(--demo-primary-ink) underline-offset-4 hover:underline"
               >
                 {t('booking_other_times')}
               </button>
@@ -383,7 +383,7 @@ export const BookingStep = (props: {
 
         {props.phase === 'booked' && chosen && (
           <div className="animate-pop space-y-3 text-center">
-            <PartyPopper className="mx-auto size-12 text-(--demo-primary)" />
+            <PartyPopper className="mx-auto size-12 text-(--demo-primary-ink)" />
             <p className="text-2xl font-bold">{t('booking_done_title')}</p>
             <p className="font-medium first-letter:uppercase">{slotLabel(chosen)}</p>
             <p className="flex items-center justify-center gap-2 text-sm text-neutral-500">

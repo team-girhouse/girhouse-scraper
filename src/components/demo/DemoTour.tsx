@@ -276,7 +276,7 @@ export const DemoTour = (props: DemoTourProps) => {
             <h1 className="pt-10 text-3xl leading-tight font-bold tracking-tight text-balance wrap-anywhere text-neutral-950 md:text-4xl">
               {t.rich('intro_headline', {
                 company,
-                b: (chunks) => <span className="text-(--demo-primary)">{chunks}</span>,
+                b: (chunks) => <span className="text-(--demo-primary-ink)">{chunks}</span>,
               })}
             </h1>
           }

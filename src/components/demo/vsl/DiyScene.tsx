@@ -170,7 +170,7 @@ const DiyExample = (props: {
         {props.texts.keywords.map((keyword) => (
           <span
             key={keyword}
-            className="max-w-full truncate rounded-full bg-(--demo-primary)/10 px-2.5 py-1 text-xs font-semibold text-(--demo-primary)"
+            className="max-w-full truncate rounded-full bg-(--demo-primary)/10 px-2.5 py-1 text-xs font-semibold text-(--demo-primary-ink)"
           >
             {keyword}
           </span>
@@ -278,7 +278,7 @@ export const DiyScene = (props: {
                 <ScrollAnchor className="absolute inset-0" style={ROOM_BELOW} />
               )}
               <span
-                className={`flex size-10 shrink-0 items-center justify-center rounded-xl transition-colors duration-500 ${isDone ? 'bg-emerald-500 text-white' : 'bg-(--demo-primary)/10 text-(--demo-primary)'}`}
+                className={`flex size-10 shrink-0 items-center justify-center rounded-xl transition-colors duration-500 ${isDone ? 'bg-emerald-500 text-white' : 'bg-(--demo-primary)/10 text-(--demo-primary-ink)'}`}
               >
                 {isDone ? <Check className="size-5" /> : <item.icon className="size-5" />}
               </span>

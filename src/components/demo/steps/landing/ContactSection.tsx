@@ -18,7 +18,7 @@ export const ContactSection = (props: { data: DemoSnapshot }) => {
         {data.openingHours.length > 0 && (
           <div className="space-y-3">
             <h4 className="flex items-center gap-2 font-(family-name:--demo-heading) text-lg font-semibold">
-              <Clock className="size-5 text-(--demo-primary)" />
+              <Clock className="size-5 text-(--demo-primary-ink)" />
               {t('landing_hours')}
             </h4>
             <dl className="divide-y divide-neutral-100 text-sm">
@@ -33,7 +33,7 @@ export const ContactSection = (props: { data: DemoSnapshot }) => {
         )}
         <div className="space-y-3 text-sm">
           <h4 className="flex items-center gap-2 font-(family-name:--demo-heading) text-lg font-semibold">
-            <MapPin className="size-5 text-(--demo-primary)" />
+            <MapPin className="size-5 text-(--demo-primary-ink)" />
             {t('landing_contact')}
           </h4>
           {data.directory?.addresses.length ? (

@@ -92,7 +92,7 @@ export const CrmInbox = (props: { data: DemoSnapshot }) => {
 
       <section className="flex min-h-0 flex-col">
         <header className="flex items-center gap-3 border-b border-neutral-200 px-4 py-3">
-          <span className="flex size-9 items-center justify-center rounded-full bg-(--demo-primary)/10 font-semibold text-(--demo-primary)">
+          <span className="flex size-9 items-center justify-center rounded-full bg-(--demo-primary)/10 font-semibold text-(--demo-primary-ink)">
             {customerName.charAt(0)}
           </span>
           <div className="min-w-0 flex-1">

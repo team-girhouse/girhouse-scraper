@@ -93,7 +93,7 @@ export const CrmTimeline = (props: { data: DemoSnapshot }) => {
       key: 'booked',
       time: chatTimeOf(offer + 1),
       icon: CalendarCheck,
-      tint: 'bg-(--demo-primary)/15 text-(--demo-primary)',
+      tint: 'bg-(--demo-primary)/15 text-(--demo-primary-ink)',
       title: t('crm_event_booked', { slot: slot ?? '' }),
       detail: null,
       channel: t('crm_channel_calendar'),
