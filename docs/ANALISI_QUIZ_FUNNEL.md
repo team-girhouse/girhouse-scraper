@@ -874,3 +874,11 @@ Questa sezione prevale su tutte le precedenti per percorso, risultato e dati. Ni
 - Questionario: dal progetto girhouse-paywall tramite i campi GHL `onboarding_brief_url`, `onboarding_features` e il tag `onboarding-quiz-completato`. Se il cliente non l'ha ancora compilato, il cron `gh_cu_refresh` (ogni 5 minuti, per 21 giorni) riscrive solo la sezione "Questionario cliente" e la riga del gruppo WhatsApp appena ci sono; il resto della descrizione (note del team) non si tocca.
 - Una carta per abbonamento: id della carta nel metadato Stripe `clickup_task` e nell'opzione `gh_cu_tasks`. Log in `~/domains/girhouse.com/gh-clickup.log`.
 - Serve `GH_CLICKUP_TOKEN` (token personale ClickUp, pk_…) in wp-config: senza, il log scrive "Saltato: GH_CLICKUP_TOKEN mancante".
+
+## 29/11/2026 – Gruppi e messaggi WhatsApp su WA Hub
+
+- WA Hub (wa.girhouse.com, repo whatsapp-ghl, commit 56fb20b): uno spazio CRM può avere `messaging: [locationId]` e su quei numeri può `send` (anche a gruppi `…@g.us`, con `delayMs`) e creare gruppi con `POST /admin/api/instances/:id/groups` (descrizione, foto, solo admin modificano le info; limiti anti-ban 10 al giorno e 1 al minuto). Niente di distruttivo (logout, delete ecc. → 403).
+- Spazio "Sito girhouse.com (automazioni)" `14fbe42c78815f6262d91f3c48f5dca0`, messaging = sub-account Girhouse. Chiave in wp-config `GH_WAHUB_KEY` (+ `GH_WAHUB_URL`).
+- `mu-plugins/girhouse-funnels/wahub.php` + `gruppi.php`: i gruppi li crea il Commerciale (istanza 12) su WA Hub, uno per giro del cron; Periskope resta solo come riserva se WA Hub non è configurato. Partecipanti: cliente, Tecnico (11), CSM (23).
+- Benvenuto: quando l'opportunità entra in "Abbonamento attivo" (dopo `gh_wa_welcome_since` = 29/11 09:11 UTC) nel gruppo scrivono Commerciale, Tecnico (+2 min) e CSM (+4 min). Il CSM manda il link dell'onboarding: quello personale dalla nota "Questionario: …" se il contatto ha il tag `onboarding-vendita` (onboarding fatto in chiamata da /attivazione), altrimenti https://onboarding.girhouse.com/inizia. I messaggi non accettati si riprovano a ogni giro per 24 ore. Registro in `gh_wa_groups` (`benvenuto`, `benvenuto_dal`), log in gh-whatsapp-gruppi.log.
+- Il numero CSM su WA Hub era "in attesa di scansione" il 29/11: finché non è collegato il suo messaggio non parte.
