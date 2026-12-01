@@ -1,6 +1,3 @@
-/** What the first month costs in version C, the first step of the price ladder. */
-export const VIDEO_FIRST_MONTH_PRICE = 47;
-
 /** The basics Gigi says one could set up alone, in the order he names them. */
 export type DiyKey = 'seo' | 'analytics' | 'blog' | 'console' | 'profile' | 'consistent' | 'tool';
 
@@ -16,8 +13,7 @@ export const DIY_COSTS: Record<DiyKey, { once?: number; monthly?: number }> = {
 };
 
 /**
- * Works out the first year: everything done alone against Girhouse, 47 € the first month
- * and the monthly price after.
+ * Works out the first year: everything done alone against twelve months of Girhouse.
  * @param price Girhouse's monthly price.
  * @returns Both totals and what the business keeps, rounded down to the hundred.
  */
@@ -26,7 +22,7 @@ export const firstYearSaving = (price: number) => {
   const alone =
     costs.reduce((sum, cost) => sum + (cost.once ?? 0), 0) +
     12 * costs.reduce((sum, cost) => sum + (cost.monthly ?? 0), 0);
-  const withUs = VIDEO_FIRST_MONTH_PRICE + 11 * price;
+  const withUs = 12 * price;
 
   return { alone, withUs, saving: Math.floor((alone - withUs) / 100) * 100 };
 };

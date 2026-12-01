@@ -57,7 +57,8 @@ const values = vslLineValues({
   company: 'Studio Rossi',
   customer: 'Luca',
   reviews: { source: 'Google', rating: null, count: null },
-  price: 97,
+  price: 147,
+  listPrice: 197,
   slots: 10,
 });
 
@@ -183,14 +184,14 @@ describe('VideoScript', () => {
   });
 
   describe('Closing', () => {
-    it('ends every video on buying now with the call as a second choice', () => {
-      expect(VIDEO_CLOSING).toBe('both');
+    it('ends every video on booking the call', () => {
+      expect(VIDEO_CLOSING).toBe('call');
     });
   });
 
   describe('First year saving', () => {
     it('sets everything done alone against the first year with Girhouse', () => {
-      expect(firstYearSaving(97)).toStrictEqual({ alone: 4450, withUs: 1114, saving: 3300 });
+      expect(firstYearSaving(147)).toStrictEqual({ alone: 4450, withUs: 1764, saving: 2600 });
     });
   });
 });

@@ -510,8 +510,8 @@ const estimateMinutes = (options: { voices: DemoVoice[]; tempo: number; scenes: 
 };
 
 /**
- * Reads how a video ends: every version C on buying now, whatever closing it was written
- * with while the three were under test; version B has none.
+ * Reads how a video ends: every version C on booking the call, whatever closing it was
+ * written with; version B has none.
  * @param vsl The demo's script.
  * @returns The closing, or nothing for version B.
  */
@@ -674,6 +674,7 @@ const VideoOfferScreen = (options: {
       part={options.part}
       spoken={options.spoken}
       price={props.pricing.price}
+      listPrice={props.pricing.newPrice}
       action={
         <VideoMainAction
           slug={props.slug}
@@ -905,6 +906,7 @@ export const DemoVsl = (
     customer: data.chat.customerName,
     reviews: props.reviews,
     price: props.pricing.price,
+    listPrice: props.pricing.newPrice,
     slots: props.pricing.slots,
   });
   const markupOf = (line: VslLine | VideoLine) =>

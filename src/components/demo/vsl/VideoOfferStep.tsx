@@ -4,7 +4,7 @@ import { Check } from 'lucide-react';
 import { useFormatter, useTranslations } from 'next-intl';
 import Image from 'next/image';
 import { useTimedSequence } from '../useTimedSequence';
-import { firstYearSaving, VIDEO_FIRST_MONTH_PRICE } from './DiyCosts';
+import { firstYearSaving } from './DiyCosts';
 import { GuaranteeSeal } from './GuaranteeSeal';
 import { TrustpilotCarousel } from './TrustpilotCarousel';
 
@@ -17,25 +17,30 @@ const INCLUDED = [
 /** Girhouse's own green, the same on the checkout whatever the business's colour. */
 const GREEN = 'text-[#3f8f5f]';
 
-/** Where the line starts saying the first month's price, which strikes the full one. */
-const STRIKE_CUE = /se attivi|primo mese/iu;
+/** Where the line starts saying the lead's price, which strikes the full one. */
+const STRIKE_CUE = /per te|for you/iu;
 
 /**
  * Says how far the price has gone, in step with Gigi: the full price, struck through once
- * he gets to the first month, then the first month's price as he says it.
+ * he gets to the lead's price, then that price as he says it.
  * @param options The scene.
  * @param options.part How much of the offer shows.
  * @param options.spoken What Gigi says and how much of it is out.
+ * @param options.price The lead's monthly price.
  * @returns 0, 1 or 2.
  */
-const priceStage = (options: { part: number; spoken: { text: string; typed: number } }) => {
+const priceStage = (options: {
+  part: number;
+  spoken: { text: string; typed: number };
+  price: number;
+}) => {
   if (options.part > 1) {
     return 2;
   }
 
   const { text, typed } = options.spoken;
   const strikeAt = text.search(STRIKE_CUE);
-  const newAt = text.indexOf(String(VIDEO_FIRST_MONTH_PRICE));
+  const newAt = text.indexOf(String(options.price), Math.max(strikeAt, 0));
   const strike = strikeAt === -1 ? text.length * 0.6 : strikeAt;
   const reveal = newAt === -1 ? text.length * 0.85 : newAt;
 
@@ -47,12 +52,13 @@ const priceStage = (options: { part: number; spoken: { text: string; typed: numb
 };
 
 /**
- * The offer as the checkout shows it: the Girhouse system, the monthly price struck from
- * the full one to the first month's, what it holds and the guarantee.
+ * The offer: the Girhouse system, the monthly price struck from the full one to the
+ * lead's, what it holds and the guarantee.
  * @param props Component props.
  * @param props.part How much this scene shows, from 1 to 3.
  * @param props.spoken What Gigi says, so the price changes as he says it.
  * @param props.price The monthly price.
+ * @param props.listPrice The full monthly price, struck through.
  * @param props.action The main button, under what is included.
  * @param props.callLink The way to the call, under the guarantee, when buying is on offer too.
  * @returns The offer, made to fit one screen, a phone's or a laptop's.
@@ -61,12 +67,13 @@ export const VideoOfferStep = (props: {
   part: number;
   spoken: { text: string; typed: number };
   price: number;
+  listPrice: number;
   action: React.ReactNode;
   callLink: React.ReactNode;
 }) => {
   const t = useTranslations('DemoPage');
   const format = useFormatter();
-  const stage = priceStage({ part: props.part, spoken: props.spoken });
+  const stage = priceStage({ part: props.part, spoken: props.spoken, price: props.price });
   const included = useTimedSequence({
     target: props.part >= 2 ? INCLUDED[0].length : 0,
     intervalMs: 350,
@@ -98,12 +105,12 @@ export const VideoOfferStep = (props: {
         <p className={`text-sm font-bold sm:mt-3 sm:text-base lg:mt-0 ${GREEN}`}>
           {t('video_offer_month')}
         </p>
-        {/* 97 is struck through and steps aside, then 47 takes the stage next to it */}
+        {/* The full price is struck through and steps aside, then the lead's takes the stage */}
         <div className="flex h-12 items-center justify-center gap-3 sm:h-24 lg:h-[min(6rem,9.5svh)]">
           <span
             className={`relative leading-none font-black tracking-tight tabular-nums transition-all duration-500 ${stage >= 2 ? 'text-3xl text-neutral-400 sm:text-4xl' : `text-6xl sm:text-8xl lg:text-[min(6rem,9.5svh)] ${GREEN}`}`}
           >
-            {props.price} €
+            {props.listPrice} €
             {stage >= 1 && (
               <span className="absolute inset-x-[-6%] top-1/2 h-[0.09em] origin-left animate-strike rounded-full bg-red-600" />
             )}
@@ -112,7 +119,7 @@ export const VideoOfferStep = (props: {
             <span
               className={`animate-pop text-6xl leading-none font-black tracking-tight tabular-nums sm:text-8xl lg:text-[min(6rem,9.5svh)] ${GREEN}`}
             >
-              {VIDEO_FIRST_MONTH_PRICE} €
+              {props.price} €
             </span>
           )}
         </div>

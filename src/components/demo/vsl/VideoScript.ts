@@ -132,10 +132,10 @@ export const landscapeLine = (line: string) =>
 export const isVideoLine = (line: string): line is VideoLine => line.startsWith('video_line_');
 
 /**
- * The closing every video ends on: buying now, with the call one tap away. The other two
- * are kept only to read videos written while the three were under test.
+ * The closing every video ends on: booking the call, where the lead activates. The other
+ * two are kept only to read videos written while buying from the page was on offer.
  */
-export const VIDEO_CLOSING: VideoClosing = 'both';
+export const VIDEO_CLOSING: VideoClosing = 'call';
 
 /**
  * Builds the opening of one stretch of the path: where customers get lost, over a photo.

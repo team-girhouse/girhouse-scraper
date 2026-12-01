@@ -129,6 +129,7 @@ const loadLineContext = async (demo: Demo, vsl: Pick<DemoVsl, 'chat'>) => {
     customer: data.chat.customerName,
     reviews,
     price: settings.monthlyPrice,
+    listPrice: settings.newMonthlyPrice,
     slots: settings.onboardingSlotsPerMonth,
   });
 

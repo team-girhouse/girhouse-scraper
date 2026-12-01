@@ -4,7 +4,7 @@ import type { DemoReviews } from '../GoogleReviews';
 import { HIGHLIGHT_TAGS, parseHighlights, visibleLength } from '../Highlights';
 import type { LandingSection } from '../TourScenes';
 import { landingSectionsFor } from '../TourScenes';
-import { firstYearSaving, VIDEO_FIRST_MONTH_PRICE } from './DiyCosts';
+import { firstYearSaving } from './DiyCosts';
 import type { VideoClosing, VideoLine, VideoLoss } from './VideoScript';
 
 /** The new page's sections: its review system has a case of its own earlier on. */
@@ -241,6 +241,7 @@ export const withVslChat = (data: DemoSnapshot, vsl: Pick<DemoVsl, 'chat'>): Dem
  * @param options.customer The example chat's customer.
  * @param options.reviews The reviews the page shows.
  * @param options.price The monthly price.
+ * @param options.listPrice The full monthly price, struck through for the one asked.
  * @param options.slots How many businesses are set up each month.
  * @returns The values, with the highlight tags.
  */
@@ -249,6 +250,7 @@ export const vslLineValues = (options: {
   customer: string;
   reviews: Pick<DemoReviews, 'source' | 'rating' | 'count'>;
   price: number;
+  listPrice: number;
   slots: number;
 }) => ({
   ...HIGHLIGHT_TAGS,
@@ -258,7 +260,7 @@ export const vslLineValues = (options: {
   count: options.reviews.count ?? 0,
   source: options.reviews.source,
   price: options.price,
-  firstPrice: VIDEO_FIRST_MONTH_PRICE,
+  listPrice: options.listPrice,
   saving: firstYearSaving(options.price).saving,
   slots: options.slots,
 });
