@@ -43,12 +43,13 @@ export const syncInstantlyStats = async () => {
       .onConflictDoUpdate({
         target: instantlyCampaignStatSchema.instantlyCampaignId,
         // Counts never go down: leads deleted from Instantly to stay under the plan's limit
-        // drop out of its analytics, and the campaign's results must not drop with them
+        // drop out of its analytics, and the campaign's results must not drop with them.
+        // A finished campaign stays finished, though it is paused once its leads are gone
         set: {
           contacted: sql`greatest(${instantlyCampaignStatSchema.contacted}, excluded.contacted)`,
           replied: sql`greatest(${instantlyCampaignStatSchema.replied}, excluded.replied)`,
           bounced: sql`greatest(${instantlyCampaignStatSchema.bounced}, excluded.bounced)`,
-          completed: sql`excluded.completed`,
+          completed: sql`${instantlyCampaignStatSchema.completed} or excluded.completed`,
           updatedAt: now,
         },
       });
