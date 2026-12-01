@@ -4,6 +4,7 @@ import type { DemoReviews } from '../GoogleReviews';
 import { HIGHLIGHT_TAGS, parseHighlights, visibleLength } from '../Highlights';
 import type { LandingSection } from '../TourScenes';
 import { landingSectionsFor } from '../TourScenes';
+import type { VideoOffer } from './DiyCosts';
 import { firstYearSaving } from './DiyCosts';
 import type { VideoClosing, VideoLine, VideoLoss } from './VideoScript';
 
@@ -240,8 +241,7 @@ export const withVslChat = (data: DemoSnapshot, vsl: Pick<DemoVsl, 'chat'>): Dem
  * @param options.company The business.
  * @param options.customer The example chat's customer.
  * @param options.reviews The reviews the page shows.
- * @param options.price The monthly price.
- * @param options.listPrice The full monthly price, struck through for the one asked.
+ * @param options.offer The prices the video offers.
  * @param options.slots How many businesses are set up each month.
  * @returns The values, with the highlight tags.
  */
@@ -249,8 +249,7 @@ export const vslLineValues = (options: {
   company: string;
   customer: string;
   reviews: Pick<DemoReviews, 'source' | 'rating' | 'count'>;
-  price: number;
-  listPrice: number;
+  offer: VideoOffer;
   slots: number;
 }) => ({
   ...HIGHLIGHT_TAGS,
@@ -259,9 +258,10 @@ export const vslLineValues = (options: {
   rating: options.reviews.rating ?? 0,
   count: options.reviews.count ?? 0,
   source: options.reviews.source,
-  price: options.price,
-  listPrice: options.listPrice,
-  saving: firstYearSaving(options.price).saving,
+  price: options.offer.price,
+  firstPrice: options.offer.firstPrice,
+  listPrice: options.offer.listPrice,
+  saving: firstYearSaving(options.offer).saving,
   slots: options.slots,
 });
 

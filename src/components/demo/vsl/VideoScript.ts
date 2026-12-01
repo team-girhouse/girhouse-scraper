@@ -132,10 +132,28 @@ export const landscapeLine = (line: string) =>
 export const isVideoLine = (line: string): line is VideoLine => line.startsWith('video_line_');
 
 /**
- * The closing every video ends on: booking the call, where the lead activates. The other
- * two are kept only to read videos written while buying from the page was on offer.
+ * The closing every new video ends on: booking the call, where the lead activates. The
+ * other two are kept to read the videos written before.
  */
 export const VIDEO_CLOSING: VideoClosing = 'call';
+
+/**
+ * Reads how a version C ends: one written with its offer ends on the call; an older one on
+ * buying now with the call one tap away, whatever closing it was written with while the
+ * three were under test.
+ * @param vsl The demo's script.
+ * @returns The closing.
+ */
+export const offerClosingOf = (vsl: { offer?: unknown }): VideoClosing =>
+  vsl.offer ? VIDEO_CLOSING : 'both';
+
+/**
+ * Reads how a video ends, if it is version C.
+ * @param vsl The demo's script.
+ * @returns The closing, or nothing for version B.
+ */
+export const videoClosingOf = (vsl: { closing?: VideoClosing; offer?: unknown }) =>
+  vsl.closing ? offerClosingOf(vsl) : undefined;
 
 /**
  * Builds the opening of one stretch of the path: where customers get lost, over a photo.

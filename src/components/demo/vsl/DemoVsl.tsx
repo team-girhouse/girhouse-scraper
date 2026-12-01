@@ -37,6 +37,8 @@ import { TOUR_STEPS } from '../TourScenes';
 import { TimelinePause, useTimedSequence } from '../useTimedSequence';
 import { WhatsAppChat } from '../WhatsAppChat';
 import { ClipFrame, clipAttributes } from './ClipFrame';
+import type { VideoOffer } from './DiyCosts';
+import { videoOfferOf } from './DiyCosts';
 import { DiyScene } from './DiyScene';
 import { GoogleScene } from './GoogleScene';
 import { HostTalkingFull, hostPoster } from './HostTalking';
@@ -54,8 +56,9 @@ import {
   buildVideoScenes,
   isPortraitLine,
   TRUST_CLIP,
-  VIDEO_CLOSING,
+  offerClosingOf,
   videoBookingLine,
+  videoClosingOf,
   isVideoLine,
   landscapeLine,
   portraitLine,
@@ -510,14 +513,6 @@ const estimateMinutes = (options: { voices: DemoVoice[]; tempo: number; scenes: 
 };
 
 /**
- * Reads how a video ends: every version C on booking the call, whatever closing it was
- * written with; version B has none.
- * @param vsl The demo's script.
- * @returns The closing, or nothing for version B.
- */
-const closingOf = (vsl: Pick<DemoVslData, 'closing'>) => (vsl.closing ? VIDEO_CLOSING : undefined);
-
-/**
  * Builds the scenes: a video with a closing is version C, one without is version B.
  * @param options What is known.
  * @param options.data The snapshot with the video's chat.
@@ -631,6 +626,7 @@ const VslStoryVisual = (props: {
  * @param options The screen.
  * @param options.props The demo props.
  * @param options.closing How the video ends.
+ * @param options.offer The prices the video offers.
  * @param options.company The business name.
  * @param options.part How much of the offer shows, from 1 to 3.
  * @param options.spoken What Gigi says, so the price changes as he says it.
@@ -644,6 +640,7 @@ const VslStoryVisual = (props: {
 const VideoOfferScreen = (options: {
   props: DemoTourProps;
   closing: VideoClosing;
+  offer: VideoOffer;
   company: string;
   part: number;
   spoken: { text: string; typed: number };
@@ -673,8 +670,7 @@ const VideoOfferScreen = (options: {
     <VideoOfferStep
       part={options.part}
       spoken={options.spoken}
-      price={props.pricing.price}
-      listPrice={props.pricing.newPrice}
+      offer={options.offer}
       action={
         <VideoMainAction
           slug={props.slug}
@@ -779,7 +775,8 @@ const VslSceneVisual = (options: {
     return (
       <VideoOfferScreen
         props={props}
-        closing={VIDEO_CLOSING}
+        closing={offerClosingOf(props.vsl)}
+        offer={videoOfferOf(props.vsl)}
         company={data.company}
         part={scene.kind === 'offer' ? scene.part : 3}
         spoken={options.spoken}
@@ -868,7 +865,7 @@ export const DemoVsl = (
 ) => {
   const t = useTranslations('DemoPage');
   const data = withVslChat(props.data, props.vsl);
-  const closing = closingOf(props.vsl);
+  const closing = videoClosingOf(props.vsl);
   const startCopy = closing ? START_COPY.video : START_COPY.vsl;
   const narrator = props.vsl.narrator ?? 'gigi';
   const tempo = voiceTempo(narrator);
@@ -905,8 +902,7 @@ export const DemoVsl = (
     company: data.company,
     customer: data.chat.customerName,
     reviews: props.reviews,
-    price: props.pricing.price,
-    listPrice: props.pricing.newPrice,
+    offer: videoOfferOf(props.vsl),
     slots: props.pricing.slots,
   });
   const markupOf = (line: VslLine | VideoLine) =>

@@ -8,6 +8,7 @@ import { demoProgressCookie } from '@/components/demo/DemoProgress';
 import type { DemoTourProps } from '@/components/demo/DemoTour';
 import { DemoTour } from '@/components/demo/DemoTour';
 import { DemoVsl } from '@/components/demo/vsl/DemoVsl';
+import { videoOfferOf } from '@/components/demo/vsl/DiyCosts';
 import { VideoPending } from '@/components/demo/vsl/VideoPending';
 import { loadDemoReviews } from '@/libs/DemoReviews';
 import { getDemoPage } from '@/libs/Demos';
@@ -161,7 +162,8 @@ export default async function DemoPage(props: DemoPageProps) {
       ...(directory?.photos ?? []).map((src) => ({ src, author: null })),
     ],
     pricing: {
-      price: settings.monthlyPrice,
+      // A demo keeps the price it was sent with: older ones have none stored and stay at 97
+      price: videoOfferOf(demo.vsl).price,
       newPrice: settings.newMonthlyPrice,
       slots: settings.onboardingSlotsPerMonth,
       increaseOn: increaseOn.toISOString(),

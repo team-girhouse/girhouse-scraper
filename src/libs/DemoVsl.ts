@@ -2,11 +2,13 @@ import { and, eq, inArray, notInArray, sql } from 'drizzle-orm';
 import { createTranslator } from 'next-intl';
 import sharp from 'sharp';
 import * as z from 'zod';
+import { videoOfferOf } from '@/components/demo/vsl/DiyCosts';
 import {
   buildVideoScenes,
   isPortraitLine,
   VIDEO_CLOSING,
   portraitLine,
+  videoClosingOf,
   videoLineMarkup,
   videoLinesToVoice,
 } from '@/components/demo/vsl/VideoScript';
@@ -117,7 +119,7 @@ type KieTask = z.infer<typeof taskSchema>;
  * @param vsl The version whose chat the lines name.
  * @returns The snapshot with version B's chat, the reviews and the line values.
  */
-const loadLineContext = async (demo: Demo, vsl: Pick<DemoVsl, 'chat'>) => {
+const loadLineContext = async (demo: Demo, vsl: Pick<DemoVsl, 'chat' | 'offer'>) => {
   const settings = await getAutomationSettings(demo.organizationId);
   const { reviews } = await loadDemoReviews({
     data: demo.data,
@@ -128,8 +130,7 @@ const loadLineContext = async (demo: Demo, vsl: Pick<DemoVsl, 'chat'>) => {
     company: data.company,
     customer: data.chat.customerName,
     reviews,
-    price: settings.monthlyPrice,
-    listPrice: settings.newMonthlyPrice,
+    offer: videoOfferOf(vsl),
     slots: settings.onboardingSlotsPerMonth,
   });
 
@@ -183,6 +184,7 @@ const writeScript = async (demo: Demo, generatedAt: string, narrator: Narrator) 
   const vsl: DemoVsl = {
     ...toDemoVsl(texts),
     closing: VIDEO_CLOSING,
+    offer: { price: settings.monthlyPrice, listPrice: settings.newMonthlyPrice },
     narrator,
     generatedAt,
   };
@@ -204,7 +206,7 @@ const renderVoiceLines = async (demo: Demo, vsl: DemoVsl) => {
     messages: locale === 'en' ? enMessages : itMessages,
     namespace: 'DemoPage',
   });
-  const closing = VIDEO_CLOSING;
+  const closing = videoClosingOf(vsl) ?? VIDEO_CLOSING;
   const scenes = buildVideoScenes({ data: context.data, closing });
 
   return videoLinesToVoice(scenes, closing)

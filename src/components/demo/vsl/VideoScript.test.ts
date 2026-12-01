@@ -3,13 +3,14 @@ import { describe, expect, it } from 'vitest';
 import messages from '@/locales/it.json';
 import type { DemoSnapshot } from '@/models/Schema';
 import { toSpokenText } from '@/utils/GigiVoice';
-import { firstYearSaving } from './DiyCosts';
+import { firstYearSaving, videoOfferOf } from './DiyCosts';
 import type { VideoLine } from './VideoScript';
 import {
   buildVideoScenes,
   findBannedWords,
   VIDEO_CLOSING,
   VIDEO_CLOSINGS,
+  videoClosingOf,
   videoLineMarkup,
   videoLinesToVoice,
 } from './VideoScript';
@@ -57,8 +58,7 @@ const values = vslLineValues({
   company: 'Studio Rossi',
   customer: 'Luca',
   reviews: { source: 'Google', rating: null, count: null },
-  price: 147,
-  listPrice: 197,
+  offer: { price: 97, firstPrice: 47, listPrice: 97 },
   slots: 10,
 });
 
@@ -184,14 +184,54 @@ describe('VideoScript', () => {
   });
 
   describe('Closing', () => {
-    it('ends every video on booking the call', () => {
+    it('ends every new video on booking the call', () => {
       expect(VIDEO_CLOSING).toBe('call');
+    });
+
+    it('ends a video written with its offer on the call', () => {
+      expect(videoClosingOf({ closing: 'call', offer: { price: 147, listPrice: 197 } })).toBe(
+        'call',
+      );
+    });
+
+    it('keeps an older video on buying now with the call as a second choice', () => {
+      expect(videoClosingOf({ closing: 'purchase' })).toBe('both');
+    });
+
+    it('gives version B no closing', () => {
+      expect(videoClosingOf({})).toBeUndefined();
     });
   });
 
   describe('First year saving', () => {
     it('sets everything done alone against the first year with Girhouse', () => {
-      expect(firstYearSaving(147)).toStrictEqual({ alone: 4450, withUs: 1764, saving: 2600 });
+      expect(firstYearSaving({ price: 97, firstPrice: 47 })).toStrictEqual({
+        alone: 4450,
+        withUs: 1114,
+        saving: 3300,
+      });
+    });
+
+    it('counts twelve full months when the first has no discount', () => {
+      expect(firstYearSaving({ price: 147, firstPrice: 147 })).toStrictEqual({
+        alone: 4450,
+        withUs: 1764,
+        saving: 2600,
+      });
+    });
+  });
+
+  describe('Offer', () => {
+    it('keeps an older video on 97 with the first month at 47', () => {
+      expect(videoOfferOf({})).toStrictEqual({ price: 97, firstPrice: 47, listPrice: 97 });
+    });
+
+    it('strikes the full price to the stored one with no first-month discount', () => {
+      expect(videoOfferOf({ offer: { price: 147, listPrice: 197 } })).toStrictEqual({
+        price: 147,
+        listPrice: 197,
+        firstPrice: 147,
+      });
     });
   });
 });

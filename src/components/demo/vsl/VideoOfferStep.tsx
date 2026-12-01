@@ -4,6 +4,7 @@ import { Check } from 'lucide-react';
 import { useFormatter, useTranslations } from 'next-intl';
 import Image from 'next/image';
 import { useTimedSequence } from '../useTimedSequence';
+import type { VideoOffer } from './DiyCosts';
 import { firstYearSaving } from './DiyCosts';
 import { GuaranteeSeal } from './GuaranteeSeal';
 import { TrustpilotCarousel } from './TrustpilotCarousel';
@@ -18,7 +19,7 @@ const INCLUDED = [
 const GREEN = 'text-[#3f8f5f]';
 
 /** Where the line starts saying the lead's price, which strikes the full one. */
-const STRIKE_CUE = /per te|for you/iu;
+const STRIKE_CUE = /se attivi|primo mese|per te|for you/iu;
 
 /**
  * Says how far the price has gone, in step with Gigi: the full price, struck through once
@@ -26,7 +27,7 @@ const STRIKE_CUE = /per te|for you/iu;
  * @param options The scene.
  * @param options.part How much of the offer shows.
  * @param options.spoken What Gigi says and how much of it is out.
- * @param options.price The lead's monthly price.
+ * @param options.price The price that takes the stage.
  * @returns 0, 1 or 2.
  */
 const priceStage = (options: {
@@ -57,8 +58,7 @@ const priceStage = (options: {
  * @param props Component props.
  * @param props.part How much this scene shows, from 1 to 3.
  * @param props.spoken What Gigi says, so the price changes as he says it.
- * @param props.price The monthly price.
- * @param props.listPrice The full monthly price, struck through.
+ * @param props.offer The prices: the full one, struck through, then the first month's.
  * @param props.action The main button, under what is included.
  * @param props.callLink The way to the call, under the guarantee, when buying is on offer too.
  * @returns The offer, made to fit one screen, a phone's or a laptop's.
@@ -66,14 +66,17 @@ const priceStage = (options: {
 export const VideoOfferStep = (props: {
   part: number;
   spoken: { text: string; typed: number };
-  price: number;
-  listPrice: number;
+  offer: VideoOffer;
   action: React.ReactNode;
   callLink: React.ReactNode;
 }) => {
   const t = useTranslations('DemoPage');
   const format = useFormatter();
-  const stage = priceStage({ part: props.part, spoken: props.spoken, price: props.price });
+  const stage = priceStage({
+    part: props.part,
+    spoken: props.spoken,
+    price: props.offer.firstPrice,
+  });
   const included = useTimedSequence({
     target: props.part >= 2 ? INCLUDED[0].length : 0,
     intervalMs: 350,
@@ -110,7 +113,7 @@ export const VideoOfferStep = (props: {
           <span
             className={`relative leading-none font-black tracking-tight tabular-nums transition-all duration-500 ${stage >= 2 ? 'text-3xl text-neutral-400 sm:text-4xl' : `text-6xl sm:text-8xl lg:text-[min(6rem,9.5svh)] ${GREEN}`}`}
           >
-            {props.listPrice} €
+            {props.offer.listPrice} €
             {stage >= 1 && (
               <span className="absolute inset-x-[-6%] top-1/2 h-[0.09em] origin-left animate-strike rounded-full bg-red-600" />
             )}
@@ -119,7 +122,7 @@ export const VideoOfferStep = (props: {
             <span
               className={`animate-pop text-6xl leading-none font-black tracking-tight tabular-nums sm:text-8xl lg:text-[min(6rem,9.5svh)] ${GREEN}`}
             >
-              {props.price} €
+              {props.offer.firstPrice} €
             </span>
           )}
         </div>
@@ -128,7 +131,7 @@ export const VideoOfferStep = (props: {
         </p>
         <p className="mx-auto mt-1.5 w-fit max-w-full rounded-full bg-emerald-100 px-3 py-1 text-[13px] whitespace-nowrap text-emerald-900 sm:text-base">
           {t.rich('video_offer_saving', {
-            amount: format.number(firstYearSaving(props.price).saving, { useGrouping: 'always' }),
+            amount: format.number(firstYearSaving(props.offer).saving, { useGrouping: 'always' }),
             b: (chunks) => (
               <span className="font-black underline decoration-2 underline-offset-2">{chunks}</span>
             ),
