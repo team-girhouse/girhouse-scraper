@@ -1242,9 +1242,10 @@ export type DemoVsl = {
   diy?: { keywords: string[]; blogTitles: string[] };
   // How the video ends, a test of the three closings; version C only
   closing?: 'purchase' | 'call' | 'both';
-  // The monthly price struck from the full one, fixed when the script is written so a later
-  // price change leaves sent demos alone; older videos lack it and keep their first-month offer
-  offer?: { price: number; listPrice: number };
+  // The prices the video gives, fixed when the script is written so a later price change
+  // leaves sent demos alone: the one struck through, the monthly one and, when cheaper, the
+  // first month's; older videos lack it and keep their first-month offer
+  offer?: { price: number; listPrice: number; firstPrice?: number };
   // The follow-up automation, chasing the customer this business most often loses; version B only
   followUp?: {
     customerName: string;

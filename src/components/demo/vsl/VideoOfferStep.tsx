@@ -58,7 +58,7 @@ const priceStage = (options: {
  * @param props Component props.
  * @param props.part How much this scene shows, from 1 to 3.
  * @param props.spoken What Gigi says, so the price changes as he says it.
- * @param props.offer The prices: the full one, struck through, then the first month's.
+ * @param props.offer The prices: the one struck through, then the first month's.
  * @param props.action The main button, under what is included.
  * @param props.callLink The way to the call, under the guarantee, when buying is on offer too.
  * @returns The offer, made to fit one screen, a phone's or a laptop's.

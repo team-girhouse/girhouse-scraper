@@ -2,7 +2,7 @@ import { and, eq, inArray, notInArray, sql } from 'drizzle-orm';
 import { createTranslator } from 'next-intl';
 import sharp from 'sharp';
 import * as z from 'zod';
-import { videoOfferOf } from '@/components/demo/vsl/DiyCosts';
+import { newVideoOffer, videoOfferOf } from '@/components/demo/vsl/DiyCosts';
 import {
   buildVideoScenes,
   isPortraitLine,
@@ -184,7 +184,7 @@ const writeScript = async (demo: Demo, generatedAt: string, narrator: Narrator) 
   const vsl: DemoVsl = {
     ...toDemoVsl(texts),
     closing: VIDEO_CLOSING,
-    offer: { price: settings.monthlyPrice, listPrice: settings.newMonthlyPrice },
+    offer: newVideoOffer(settings.monthlyPrice),
     narrator,
     generatedAt,
   };
@@ -207,7 +207,7 @@ const renderVoiceLines = async (demo: Demo, vsl: DemoVsl) => {
     namespace: 'DemoPage',
   });
   const closing = videoClosingOf(vsl) ?? VIDEO_CLOSING;
-  const scenes = buildVideoScenes({ data: context.data, closing });
+  const scenes = buildVideoScenes({ data: context.data, closing, offer: videoOfferOf(vsl) });
 
   return videoLinesToVoice(scenes, closing)
     .map((line) => ({

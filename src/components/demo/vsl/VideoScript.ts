@@ -1,5 +1,7 @@
 import type { DemoSnapshot, DemoVsl } from '@/models/Schema';
 import type { BookingPhase } from '../steps/BookingStep';
+import type { VideoOffer } from './DiyCosts';
+import { hasFirstMonthDiscount } from './DiyCosts';
 import type { VslScene } from './VslScript';
 import { VSL_BOOKING_PHASES, VSL_MISSED_CALL_STEP_MS } from './VslScript';
 
@@ -182,9 +184,14 @@ const lossScene = (options: {
  * @param options What is known.
  * @param options.data The demo snapshot, with the video's chat.
  * @param options.closing How the video ends.
+ * @param options.offer The prices the video gives, which pick how the price is said.
  * @returns The scenes, from the intro to the closing.
  */
-export const buildVideoScenes = (options: { data: DemoSnapshot; closing: VideoClosing }) => {
+export const buildVideoScenes = (options: {
+  data: DemoSnapshot;
+  closing: VideoClosing;
+  offer: VideoOffer;
+}) => {
   const { data, closing } = options;
   const { messages } = data.chat;
   const firstReply = messages.findIndex((message) => message.from === 'business');
@@ -284,7 +291,9 @@ export const buildVideoScenes = (options: { data: DemoSnapshot; closing: VideoCl
       step: 5,
       kind: 'offer',
       part: 1,
-      line: closing === 'call' ? 'video_line_offer_price_call' : 'video_line_offer_price_direct',
+      line: hasFirstMonthDiscount(options.offer)
+        ? 'video_line_offer_price_direct'
+        : 'video_line_offer_price_call',
       chapter: 'offer',
       cues: [{ atMs: 0, sound: 'ping' }],
     },

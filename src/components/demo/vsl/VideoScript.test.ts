@@ -3,7 +3,8 @@ import { describe, expect, it } from 'vitest';
 import messages from '@/locales/it.json';
 import type { DemoSnapshot } from '@/models/Schema';
 import { toSpokenText } from '@/utils/GigiVoice';
-import { firstYearSaving, videoOfferOf } from './DiyCosts';
+import type { VideoOffer } from './DiyCosts';
+import { firstYearSaving, newVideoOffer, videoOfferOf } from './DiyCosts';
 import type { VideoLine } from './VideoScript';
 import {
   buildVideoScenes,
@@ -50,7 +51,9 @@ const data: DemoSnapshot = {
   },
 };
 
-const scenes = buildVideoScenes({ data, closing: 'both' });
+const offer: VideoOffer = { price: 97, firstPrice: 47, listPrice: 97 };
+
+const scenes = buildVideoScenes({ data, closing: 'both', offer });
 
 const t = createTranslator({ locale: 'it', messages, namespace: 'DemoPage' });
 
@@ -58,7 +61,7 @@ const values = vslLineValues({
   company: 'Studio Rossi',
   customer: 'Luca',
   reviews: { source: 'Google', rating: null, count: null },
-  offer: { price: 97, firstPrice: 47, listPrice: 97 },
+  offer,
   slots: 10,
 });
 
@@ -70,7 +73,7 @@ const fixedLine = (line: VideoLine) =>
   });
 
 const allLines = VIDEO_CLOSINGS.flatMap((closing) =>
-  videoLinesToVoice(buildVideoScenes({ data, closing }), closing),
+  videoLinesToVoice(buildVideoScenes({ data, closing, offer }), closing),
 );
 
 describe('VideoScript', () => {
@@ -105,10 +108,18 @@ describe('VideoScript', () => {
       expect(scenes.at(-1)).toMatchObject({ kind: 'closing', closing: 'both', step: 6 });
     });
 
-    it('gives the price in the call for the closing that only books', () => {
-      expect(buildVideoScenes({ data, closing: 'call' }).map((scene) => scene.line)).toContain(
-        'video_line_offer_price_call',
-      );
+    it('says the first month for an offer that discounts it', () => {
+      expect(
+        buildVideoScenes({ data, closing: 'call', offer }).map((scene) => scene.line),
+      ).toContain('video_line_offer_price_direct');
+    });
+
+    it('strikes the full price for an offer with no first-month discount', () => {
+      const struck = { price: 147, firstPrice: 147, listPrice: 197 };
+
+      expect(
+        buildVideoScenes({ data, closing: 'call', offer: struck }).map((scene) => scene.line),
+      ).toContain('video_line_offer_price_call');
     });
 
     it('waits for the review request to play', () => {
@@ -127,7 +138,7 @@ describe('VideoScript', () => {
 
     it('skips the booking lines of a video that only sells', () => {
       expect(
-        videoLinesToVoice(buildVideoScenes({ data, closing: 'purchase' }), 'purchase'),
+        videoLinesToVoice(buildVideoScenes({ data, closing: 'purchase', offer }), 'purchase'),
       ).not.toContain('video_line_booking_phone');
     });
 
@@ -231,6 +242,16 @@ describe('VideoScript', () => {
         price: 147,
         listPrice: 197,
         firstPrice: 147,
+      });
+    });
+
+    it('stores a new video at the monthly price with the first month 50 less', () => {
+      const stored = newVideoOffer(97);
+
+      expect(videoOfferOf({ offer: stored })).toStrictEqual({
+        price: 97,
+        firstPrice: 47,
+        listPrice: 97,
       });
     });
   });

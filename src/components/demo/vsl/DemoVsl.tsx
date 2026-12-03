@@ -517,16 +517,18 @@ const estimateMinutes = (options: { voices: DemoVoice[]; tempo: number; scenes: 
  * @param options What is known.
  * @param options.data The snapshot with the video's chat.
  * @param options.closing How the video ends, if it is version C.
+ * @param options.offer The prices version C gives.
  * @param options.hasReviews Whether Google returned reviews to show.
  * @returns The scenes.
  */
 const scenesOf = (options: {
   data: DemoTourProps['data'];
   closing: VideoClosing | undefined;
+  offer: VideoOffer;
   hasReviews: boolean;
 }) =>
   options.closing
-    ? buildVideoScenes({ data: options.data, closing: options.closing })
+    ? buildVideoScenes({ data: options.data, closing: options.closing, offer: options.offer })
     : buildVslScenes(options);
 
 /**
@@ -871,7 +873,12 @@ export const DemoVsl = (
   const tempo = voiceTempo(narrator);
   const poster = hostPoster(narrator);
   // Version C has a closing; version B never does
-  const scenes = scenesOf({ data, closing, hasReviews: props.reviews.items.length > 0 });
+  const scenes = scenesOf({
+    data,
+    closing,
+    offer: videoOfferOf(props.vsl),
+    hasReviews: props.reviews.items.length > 0,
+  });
   // Reopened where it stopped, the demo shows that scene paused until a tap lets the voice play
   const opening = openingSceneOf({
     scenes,
