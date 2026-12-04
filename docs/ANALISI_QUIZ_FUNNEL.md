@@ -882,3 +882,10 @@ Questa sezione prevale su tutte le precedenti per percorso, risultato e dati. Ni
 - `mu-plugins/girhouse-funnels/wahub.php` + `gruppi.php`: i gruppi li crea il Commerciale (istanza 12) su WA Hub, uno per giro del cron; Periskope resta solo come riserva se WA Hub non è configurato. Partecipanti: cliente, Tecnico (11), CSM (23).
 - Benvenuto: quando l'opportunità entra in "Abbonamento attivo" (dopo `gh_wa_welcome_since` = 29/11 09:11 UTC) nel gruppo scrivono Commerciale, Tecnico (+2 min) e CSM (+4 min). Il CSM manda il link dell'onboarding: quello personale dalla nota "Questionario: …" se il contatto ha il tag `onboarding-vendita` (onboarding fatto in chiamata da /attivazione), altrimenti https://onboarding.girhouse.com/inizia. I messaggi non accettati si riprovano a ogni giro per 24 ore. Registro in `gh_wa_groups` (`benvenuto`, `benvenuto_dal`), log in gh-whatsapp-gruppi.log.
 - Il numero CSM su WA Hub era "in attesa di scansione" il 29/11: finché non è collegato il suo messaggio non parte.
+
+## 04/12/2026 – Cliente non aggiunto al gruppo WhatsApp
+
+- Caso Arianna Romano: WhatsApp non l'ha aggiunta al gruppo per le sue impostazioni di privacy, ma i messaggi di benvenuto sono partiti lo stesso (e chi entra dopo non vede i messaggi precedenti).
+- WA Hub (commit 1a208b8): la creazione del gruppo risponde `notAdded`; nuova rotta `GET /admin/api/instances/:id/groups/:jid/members`.
+- Sito (wahub.php, gruppi.php): se il cliente è in `notAdded` gli arriva in privato dal Commerciale il link del gruppo (`gh_wa_invite_send`), il registro segna `attesa_ingresso` e il benvenuto parte solo quando il cliente risulta tra i membri. Dopo 7 giorni senza ingresso si smette di aspettare (`ingresso_mancato`).
+- Gli acquisti contano solo se l'abbonamento Stripe ha `origine=girhouse-attiva` (02/12, caso Matteo Palanca: abbonamento WhatsApp creato dall'app di GoHighLevel).
