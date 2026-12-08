@@ -889,3 +889,11 @@ Questa sezione prevale su tutte le precedenti per percorso, risultato e dati. Ni
 - WA Hub (commit 1a208b8): la creazione del gruppo risponde `notAdded`; nuova rotta `GET /admin/api/instances/:id/groups/:jid/members`.
 - Sito (wahub.php, gruppi.php): se il cliente è in `notAdded` gli arriva in privato dal Commerciale il link del gruppo (`gh_wa_invite_send`), il registro segna `attesa_ingresso` e il benvenuto parte solo quando il cliente risulta tra i membri. Dopo 7 giorni senza ingresso si smette di aspettare (`ingresso_mancato`).
 - Gli acquisti contano solo se l'abbonamento Stripe ha `origine=girhouse-attiva` (02/12, caso Matteo Palanca: abbonamento WhatsApp creato dall'app di GoHighLevel).
+
+## 08/12/2026 – Quiz unico per F2, F3, F4 e F5
+
+- Un solo quiz per tutti: `uploads/girhouse/funnels/quiz-lead.js` (`ghQuizLead({...})`), stile del popup in `quiz-lead.css` (serve a F2; F3/F4/F5 lo hanno già nella pagina). Le pagine hanno solo il contenitore `#f3Modal` con `#f3Form` vuoto.
+- 12 domande: come lavori ("Faccio un altro lavoro" apre "Raccontaci che cosa fai." e salta la 2), di cosa ti occupi (obbligatoria), nome dell'attività cercato su Google (`/diagnosi/cerca`, ora la città è facoltativa) con "È una di queste?" / "Non è nessuna di queste" → città, sito (Sì → URL controllato da `/gh-funnels/v1/sito-online`; se non risponde lo diciamo, al secondo "Avanti" si continua), fatturato, dipendenti, andamento, quando ("Sto solo guardando" squalifica: schermata di saluto, nessun invio), WhatsApp, email, nome e cognome.
+- Server: `mu-plugins/girhouse-funnels/quiz-lead.php` (`gh_quiz2_*`: lettura risposte, righe della nota GHL, attività/città/sito per il contatto). F4/F5 → `gh_quiz_lead()` (vsl-stone.php), F3 → `gh_demo_submit()` (demo.php, la demo usa la scheda scelta), F2 → nuova rotta `/gh-funnels/v1/vsl-quiz` con tag `quiz-f2`, opportunità "… - Quiz F2" / "… - Quiz F2 chiamata". Le pagine vecchie in cache con le 4 domande di prima funzionano ancora.
+- F2: il bottone sotto il video (sbloccato al 70%) apre il quiz; finito il quiz si va dove portava il bottone (checkout `/attiva/?funnel=f2` o calendario `/fnl/f2/prenota/`).
+- Copie dei file precedenti in `~/backups/20261208-quiz/old/`.
