@@ -1,3 +1,4 @@
+import { setTimeout as sleep } from 'node:timers/promises';
 import { and, eq, inArray, notInArray, sql } from 'drizzle-orm';
 import { createTranslator } from 'next-intl';
 import sharp from 'sharp';
@@ -70,14 +71,25 @@ const VOICE_TIMEOUT_MS = 15 * 60 * 1000;
 /** A photo Kie fails is asked again this many times. */
 const VOICE_RETRIES = 1;
 
-/** Gemini is asked for a line this many times before the line is only typed. */
-const GEMINI_VOICE_ATTEMPTS = 3;
+/** Gigi's voice on Kie: Gemini's "Achird", the same one Gemini's own API gives. */
+const VOICE_MODEL = 'google/gemini-3-8-flash-tts';
 
-/** Lines Gemini voices at once. */
-const GEMINI_VOICE_BATCH = 3;
+/** Kie usually voices a line in 5 to 20 seconds; past this the line goes to Gemini's own API. */
+const KIE_VOICE_WAIT_MS = 30_000;
 
-/** Each run voices lines for this long, then leaves the rest to the next run within the cron's limit. */
-const GEMINI_VOICE_BUDGET_MS = 40_000;
+const KIE_VOICE_POLL_MS = 2500;
+
+/** A line is asked this many times before it is only typed. */
+const VOICE_ATTEMPTS = 3;
+
+/** Lines voiced at once. */
+const VOICE_BATCH = 6;
+
+/**
+ * Each run starts new lines for this long, then leaves the rest to the next run: a line can
+ * still take Kie's wait plus a Gemini call, within the cron's limit.
+ */
+const VOICE_BUDGET_MS = 25_000;
 
 const taskSchema = z.object({
   // Jobs from before the photos only voiced
@@ -92,7 +104,7 @@ const taskSchema = z.object({
   credits: z.number().default(0),
   // Kie or Gemini gave up on it for good
   isFailed: z.boolean(),
-  // The `demo_voice` row Gemini's voice was stored in as soon as it was made
+  // The `demo_voice` row the voice was stored in as soon as it was made
   voiceId: z.uuid().nullable().default(null),
   // The language the voice speaks; jobs from before English demos are Italian
   language: z.enum(['it', 'en']).default('it'),
@@ -224,22 +236,79 @@ const renderVoiceLines = async (demo: Demo, vsl: DemoVsl) => {
 };
 
 /**
- * Says one of Gigi's lines with Gemini's own API: Kie's Gemini voices time out since 25/11 and
- * its ElevenLabs ones failed for hours on 28/11. Gianmarco's own cloned voice, from the
- * recordings in `host_voice`, was used on 29/10 and set aside when Gigi came back (see commit 3204160).
- * @param text What he says.
- * @param language The language he says it in.
- * @returns The MP3 and its length in seconds.
+ * Waits for Kie to voice a line, for as long as a run can spare.
+ * @param taskId The Kie task.
+ * @returns The voice's file and what Kie charged.
+ * @throws {Error} When Kie fails the line or takes too long.
  */
-const speakAsGigi = async (text: string, language: DemoLanguage) =>
-  voiceToMp3(
-    await speakWithGemini({
-      // The brand is spelled "Giraus" so an Italian voice says it right; an English one reads it as written
-      text: language === 'en' ? text.replaceAll('Giraus', 'Girhouse') : text,
-      voice: GIGI_VOICE_NAME,
-      style: language === 'en' ? GIGI_VOICE_STYLE_EN : GIGI_VOICE_STYLE,
-    }),
-  );
+const waitForKieVoice = async (taskId: string) => {
+  const startedAt = Date.now();
+
+  while (Date.now() - startedAt < KIE_VOICE_WAIT_MS) {
+    // oxlint-disable-next-line no-await-in-loop
+    await sleep(KIE_VOICE_POLL_MS);
+    // oxlint-disable-next-line no-await-in-loop
+    const result = await readKieTask(taskId);
+
+    if (result) {
+      return result;
+    }
+  }
+
+  throw new Error(`Kie task ${taskId} took longer than ${KIE_VOICE_WAIT_MS / 1000} seconds`);
+};
+
+/**
+ * Says one of Gigi's lines with Gemini's "Achird" on Kie, which bills the photos too, and on
+ * Gemini's own API when Kie fails or is slow: Kie's Gemini voices timed out from 25/11, so
+ * from 28/11 to 21/12 every line came from Gemini's API, until its prepaid credits ran out.
+ * Gianmarco's own cloned voice, from the recordings in `host_voice`, was used on 29/10 and set
+ * aside when Gigi came back (see commit 3204160).
+ * @param options The line.
+ * @param options.text What he says.
+ * @param options.language The language he says it in.
+ * @param options.owner Who Kie's cost is billed to, if the demo still has one.
+ * @returns The MP3 and its length in seconds.
+ * @throws {GeminiRateLimitError} When Kie failed and Gemini asks to slow down.
+ */
+const speakAsGigi = async (options: {
+  text: string;
+  language: DemoLanguage;
+  owner: Awaited<ReturnType<typeof findDemoOwner>>;
+}) => {
+  // The brand is spelled "Giraus" so an Italian voice says it right; an English one reads it as written
+  const text =
+    options.language === 'en' ? options.text.replaceAll('Giraus', 'Girhouse') : options.text;
+  const style = options.language === 'en' ? GIGI_VOICE_STYLE_EN : GIGI_VOICE_STYLE;
+
+  try {
+    const taskId = await createKieTask(VOICE_MODEL, {
+      speakers: [{ speaker_id: 'Speaker 1', voice_name: GIGI_VOICE_NAME }],
+      dialogue_turns: [{ speaker_id: 'Speaker 1', style, text }],
+    });
+    const voice = await waitForKieVoice(taskId);
+
+    // Recorded before the download: Kie charges for it even if fetching it fails
+    if (options.owner) {
+      await recordKieUsage({
+        userId: options.owner.userId,
+        organizationId: options.owner.organizationId,
+        campaignId: options.owner.campaignId ?? undefined,
+        taskId,
+        model: VOICE_MODEL,
+        credits: voice.credits,
+      });
+    }
+
+    return voiceToMp3(await downloadFromKie(voice.url));
+  } catch (error) {
+    logger.warn('Kie could not voice a line, so Gemini does: {error}', {
+      error: error instanceof Error ? error.message : String(error),
+    });
+  }
+
+  return voiceToMp3(await speakWithGemini({ text, voice: GIGI_VOICE_NAME, style }));
+};
 
 /**
  * Asks Kie for the photo behind one of Gigi's lines, wide or tall.
@@ -264,7 +333,26 @@ const startTask = async (task: Pick<KieTask, 'line' | 'text'>) =>
   await startPhoto(task.text, isPortraitLine(task.line));
 
 /**
- * Reads where one photo stands, asking again once when Kie failed it. Voices come from Gemini.
+ * Asks Kie for a photo, giving it up when Kie refuses, such as when its credits run out, so
+ * the voices are still made and the line only goes without its photo.
+ * @param task The photo to make.
+ * @returns The Kie task, or a photo given up on.
+ */
+const startPhotoTask = async (task: Pick<KieTask, 'line' | 'text'>) => {
+  try {
+    return { taskId: await startTask(task), isFailed: false };
+  } catch (error) {
+    logger.warn('Kie could not start the photo of {line}: {error}', {
+      line: task.line,
+      error: error instanceof Error ? error.message : String(error),
+    });
+
+    return { taskId: '', isFailed: true };
+  }
+};
+
+/**
+ * Reads where one photo stands, asking again once when Kie failed it. Voices are made apart.
  * @param task The task.
  * @returns The task, updated.
  */
@@ -291,15 +379,27 @@ const pollTask = async (task: KieTask): Promise<KieTask> => {
 };
 
 /**
- * Voices one line with Gemini and stores it right away, so a long script spreads over runs.
- * @param demoId The demo.
- * @param task The voice task.
+ * Voices one line and stores it right away, so a long script spreads over runs.
+ * @param options The line.
+ * @param options.demoId The demo.
+ * @param options.owner Who the voice's cost is billed to.
+ * @param options.task The voice task.
  * @returns The task, with the stored voice, one more attempt, or given up on; null when Gemini
  * asked to slow down, which does not count as an attempt.
  */
-const voiceLine = async (demoId: string, task: KieTask): Promise<KieTask | null> => {
+const voiceLine = async (options: {
+  demoId: string;
+  owner: Awaited<ReturnType<typeof findDemoOwner>>;
+  task: KieTask;
+}): Promise<KieTask | null> => {
+  const { demoId, task } = options;
+
   try {
-    const voice = await speakAsGigi(task.text, task.language);
+    const voice = await speakAsGigi({
+      text: task.text,
+      language: task.language,
+      owner: options.owner,
+    });
     const [row] = await db
       .insert(demoVoiceSchema)
       .values({
@@ -319,10 +419,10 @@ const voiceLine = async (demoId: string, task: KieTask): Promise<KieTask | null>
     }
 
     const retries = task.retries + 1;
-    const isFailed = retries >= GEMINI_VOICE_ATTEMPTS;
+    const isFailed = retries >= VOICE_ATTEMPTS;
 
     if (isFailed) {
-      logger.warn('Gemini could not voice {line}: {error}', {
+      logger.warn('Neither Kie nor Gemini could voice {line}: {error}', {
         line: task.line,
         error: error instanceof Error ? error.message : String(error),
       });
@@ -341,26 +441,29 @@ const isPendingVoice = (task: KieTask) => task.kind === 'voice' && !task.voiceId
 
 /**
  * Voices the lines still waiting, a few at a time, for as long as one run allows and until
- * Gemini asks to slow down.
- * @param demoId The demo.
+ * Gemini, standing in for Kie, asks to slow down.
+ * @param demo The demo.
  * @param tasks The voice and photo tasks.
  * @returns The tasks, updated.
  */
-const voicePendingLines = async (demoId: string, tasks: KieTask[]) => {
+const voicePendingLines = async (demo: Demo, tasks: KieTask[]) => {
   const startedAt = Date.now();
   const pending = tasks.filter(isPendingVoice);
   const updated = new Map<KieTask, KieTask>();
+  const owner = pending.length > 0 ? await findDemoOwner(demo) : undefined;
 
   let isRateLimited = false;
 
   for (
     let index = 0;
-    index < pending.length && !isRateLimited && Date.now() - startedAt < GEMINI_VOICE_BUDGET_MS;
-    index += GEMINI_VOICE_BATCH
+    index < pending.length && !isRateLimited && Date.now() - startedAt < VOICE_BUDGET_MS;
+    index += VOICE_BATCH
   ) {
-    const batch = pending.slice(index, index + GEMINI_VOICE_BATCH);
+    const batch = pending.slice(index, index + VOICE_BATCH);
     // oxlint-disable-next-line no-await-in-loop
-    const voiced = await Promise.all(batch.map(async (task) => await voiceLine(demoId, task)));
+    const voiced = await Promise.all(
+      batch.map(async (task) => await voiceLine({ demoId: demo.id, owner, task })),
+    );
 
     for (const [position, task] of batch.entries()) {
       const result = voiced[position];
@@ -428,7 +531,7 @@ const downloadPhoto = async (task: KieTask & { url: string }) => ({
 const storeResults = async (demo: Demo, tasks: KieTask[]) => {
   const voiced = demo.vsl?.narrator === 'gianmarco' ? await voiceAsHost(demo, demo.vsl) : [];
   const photos: Awaited<ReturnType<typeof downloadPhoto>>[] = [];
-  // Gemini's voices are stored as they are made: the older ones go
+  // The voices are stored as they are made: the older ones go
   const keptVoiceIds = tasks.flatMap((task) => (task.voiceId ? [task.voiceId] : []));
 
   // One at a time: Kie's file host drops connections when many come at once
@@ -562,16 +665,18 @@ export const advanceDemoVsl = async (
 
     // One at a time: Kie refuses calls that come too fast
     for (const entry of entries) {
-      // oxlint-disable-next-line no-await-in-loop
-      const taskId = entry.kind === 'photo' ? await startTask(entry) : '';
+      const started =
+        entry.kind === 'photo'
+          ? // oxlint-disable-next-line no-await-in-loop
+            await startPhotoTask(entry)
+          : { taskId: '', isFailed: false };
 
       tasks.push({
         ...entry,
-        taskId,
+        ...started,
         retries: 0,
         url: null,
         credits: 0,
-        isFailed: false,
         voiceId: null,
       });
     }
@@ -582,7 +687,7 @@ export const advanceDemoVsl = async (
     };
   }
 
-  const tasks = await voicePendingLines(demo.id, await pollPhotos(demo, payload.tasks));
+  const tasks = await voicePendingLines(demo, await pollPhotos(demo, payload.tasks));
   const elapsed = Date.now() - (payload.voiceStartedAt ?? Date.now());
   const isWaiting = tasks.some(
     (task) => !task.isFailed && (task.kind === 'voice' ? !task.voiceId : !task.url),
