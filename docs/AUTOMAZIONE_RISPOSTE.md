@@ -55,7 +55,7 @@ Automatizzare tutto quello che succede dopo la risposta di un lead a una cold em
 | Obiezione nuova | La risposta va **sempre** in revisione manuale, anche in modalità automatica |
 | Stop corretto a mano | Lo stop resta permanente anche se si cambia la categoria |
 | Kill switch spento | Nessun invio; ricezione, classificazione e stop continuano |
-| WhatsApp aziendale | `+393516930869`, da inserire nel campo di Automazione |
+| WhatsApp aziendale | `+393520130356`, da inserire nel campo di Automazione |
 | Nomi degli stati | Inglesi nel DB, etichette italiane in dashboard |
 
 ---
@@ -104,7 +104,7 @@ Tutto il codice è committato su `main`. Restano fuori solo le modifiche `bg-whi
 
 **5. Dashboard dell'app**
 - [ ] **Automazione → Campagne gestite dal bot:** attivare il bot sulle campagne che deve seguire, per esempio "ottico - Roma - #1". Dopo il deploy della migrazione `0026` tutte partono gestite dai venditori.
-- [ ] **Automazione:** numero WhatsApp aziendale `+393516930869`.
+- [ ] **Automazione:** numero WhatsApp aziendale `+393520130356`.
 - [ ] **Obiezioni:** segnare "Dopo la risposta chiude la conversazione" su quelle che devono chiudere, per esempio "Tono non adatto".
 - [ ] **Qualche giorno in modalità bozza** con risposte vere, rileggendo le bozze; poi passare ad **automatica**.
 
