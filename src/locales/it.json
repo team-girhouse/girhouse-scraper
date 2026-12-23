@@ -1446,8 +1446,8 @@
     "label_clear": "Cancella ricerca"
   },
   "DemoAlerts": {
-    "voice_delayed": "⚠️ **Demo senza audio: {company}**\n\nMancano {count, plural, one {# voce} other {# voci}}. Il link non parte finché l'audio non è completo: riprovo da solo per 24 ore e ti scrivo quando è pronta.",
-    "voice_failed": "🚨 **Demo ancora senza audio: {company}**\n\nMancano {count, plural, one {# voce} other {# voci}} e ho smesso di riprovare. Il link resta bloccato: controlla i crediti di Kie e Gemini, poi rigenera il video dalla conversazione.",
+    "voice_delayed": "⚠️ **Demo senza audio: {company}**\n\n{count, plural, one {Manca # voce} other {Mancano # voci}}. Il link non parte finché l'audio non è completo: riprovo da solo per 24 ore e ti scrivo quando è pronta.",
+    "voice_failed": "🚨 **Demo ancora senza audio: {company}**\n\n{count, plural, one {Manca # voce} other {Mancano # voci}} e ho smesso di riprovare. Il link resta bloccato: controlla i crediti di Kie e Gemini, poi rigenera il video dalla conversazione.",
     "voice_recovered": "✅ **Audio completo: {company}**\n\nLa demo ora ha tutte le voci e il blocco sull'invio è tolto.",
     "email_held": "⚠️ **Email trattenuta: {company}**\n\nContiene il link di una demo senza audio completo. Parte da sola appena il video ha la voce: rigeneralo dalla conversazione.",
     "stopped": "🚨 **Video della demo bloccato: {company}**\n\nLa creazione si è fermata dopo vari tentativi. Il link non parte: rigenera il video dalla conversazione.",
