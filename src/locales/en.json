@@ -813,6 +813,7 @@
     "event_reply_rewritten": "Draft rewritten with AI",
     "event_reply_discarded": "Reply discarded",
     "event_reply_held_kill_switch": "Reply held: automation off",
+    "event_reply_held_demo_voice": "Reply held: the demo has no voice yet",
     "event_reply_cancelled": "Reply cancelled before sending",
     "event_reply_sent": "Reply sent",
     "event_test_skipped_instantly_send": "Instantly send skipped (test)",
@@ -1443,5 +1444,15 @@
   },
   "SearchInput": {
     "label_clear": "Clear search"
+  },
+  "DemoAlerts": {
+    "voice_delayed": "⚠️ **Demo without audio: {company}**\n\n{count, plural, one {# voice is} other {# voices are}} missing. The link is held until the audio is complete: I keep trying for 24 hours and write to you when it is ready.",
+    "voice_failed": "🚨 **Demo still without audio: {company}**\n\n{count, plural, one {# voice is} other {# voices are}} missing and I stopped trying. The link stays held: check the Kie and Gemini credits, then make the video again from the conversation.",
+    "voice_recovered": "✅ **Audio complete: {company}**\n\nThe demo now has every voice and is no longer held.",
+    "email_held": "⚠️ **Email held: {company}**\n\nIt links a demo without complete audio. It leaves on its own once the video is voiced: make it again from the conversation.",
+    "stopped": "🚨 **Demo video stopped: {company}**\n\nIt failed after several attempts. The link is held: make the video again from the conversation.",
+    "not_built": "🚨 **Demo not built: {company}**\n\nThe funnel request failed, so the contact received nothing.",
+    "reason": "Reason: {reason}",
+    "links": "[Open the demo]({demo}) · [Open the conversation]({conversation})"
   }
 }

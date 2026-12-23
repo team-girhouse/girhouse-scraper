@@ -71,6 +71,8 @@ export const EVENT_TYPES = [
   'reply_rewritten',
   'reply_discarded',
   'reply_held_kill_switch',
+  // The demo it links has no voice yet, so it waits
+  'reply_held_demo_voice',
   'reply_cancelled',
   'reply_sent',
   'test_skipped_instantly_send',

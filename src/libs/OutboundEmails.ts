@@ -4,6 +4,7 @@ import type { jobSchema } from '@/models/Schema';
 import {
   conversationEventSchema,
   conversationSchema,
+  demoSchema,
   emailSuppressionSchema,
   inboundMessageSchema,
   objectionSchema,
@@ -21,6 +22,7 @@ import type { CallPlan, NudgeStep, WriteReplyOptions } from '@/services/ReplyWri
 import { renderScarcity, replySubject, writeReply } from '@/services/ReplyWriter';
 import { fromItalianTime, scheduleRecontact } from '@/utils/BusinessHours';
 import { DEMO_STEPS } from '@/utils/DemoStats';
+import { mustWaitForVoice } from '@/utils/DemoVoice';
 import { FOLLOW_UP_STATES, followUpDueAt, MAX_FOLLOW_UPS, mentionsDemo } from '@/utils/FollowUps';
 import { buildOfferBrief } from '@/utils/Offer';
 import {
@@ -40,10 +42,11 @@ import type { Conversation } from './Conversations';
 import { logEvent, setConversationState } from './Conversations';
 import { loadThread } from './ConversationThread';
 import { db } from './DB';
+import { alertDemoProblem } from './DemoAlerts';
 import { bookCall, earliestBookable, getDemoSlots } from './DemoBooking';
 import { demoUrl, ensureDemo, getConversationDemo } from './Demos';
 import { startFollowUps } from './FollowUpStart';
-import { completeJob, enqueue } from './JobQueue';
+import { completeJob, enqueue, rescheduleJob } from './JobQueue';
 import { loadLeadContext } from './LeadContext';
 import { scheduleNextAction } from './NextAction';
 import { recordCopywritingUsage } from './Usage';
@@ -63,6 +66,9 @@ const sendPayloadSchema = z.object({
   outboundEmailId: z.uuid(),
   scheduledFor: z.string().optional(),
 });
+
+/** How often an email held for its demo's voice is looked at again. */
+const DEMO_VOICE_WAIT_SECONDS = 5 * 60;
 
 /** States a conversation leaves for `demo_sent` once its demo link is out. */
 const DEMO_SENT_FROM = new Set<Conversation['state']>(['replied', 'classified', 'manual_review']);
@@ -1086,6 +1092,55 @@ const findCancelReason = async (options: { email: OutboundEmail; conversation: C
 };
 
 /**
+ * Tells whether an email must wait because the demo it links is not fully voiced. The first
+ * time, it is logged, and the team is told when nothing is making the voice any more.
+ * @param options The check inputs.
+ * @param options.email The scheduled email.
+ * @param options.conversation Its conversation.
+ * @returns Whether the email must wait.
+ */
+const holdForDemoVoice = async (options: { email: OutboundEmail; conversation: Conversation }) => {
+  const { email, conversation } = options;
+  const demo = await db.query.demoSchema.findFirst({
+    where: eq(demoSchema.conversationId, conversation.id),
+  });
+
+  if (
+    !demo ||
+    !mustWaitForVoice({
+      body: email.body,
+      url: demoUrl(demo.slug),
+      version: demo.version,
+      voice: demo.vsl?.voice,
+    })
+  ) {
+    return false;
+  }
+
+  const held = await db.query.conversationEventSchema.findFirst({
+    where: and(
+      eq(conversationEventSchema.conversationId, conversation.id),
+      eq(conversationEventSchema.type, 'reply_held_demo_voice'),
+      sql`${conversationEventSchema.payload}->>'outboundEmailId' = ${email.id}`,
+    ),
+  });
+
+  if (!held) {
+    await logEvent({
+      conversationId: conversation.id,
+      type: 'reply_held_demo_voice',
+      payload: { outboundEmailId: email.id },
+    });
+
+    if (demo.vsl?.voice === 'failed') {
+      await alertDemoProblem({ demoId: demo.id, problem: 'email_held' });
+    }
+  }
+
+  return true;
+};
+
+/**
  * Finds the lead's latest email Instantly knows, for a follow-up to answer.
  * @param conversationId The conversation.
  * @returns The Instantly email id, or null when no reply was matched to Instantly.
@@ -1281,6 +1336,12 @@ const runReplySendJob = async (job: Job) => {
       payload: { outboundEmailId: email.id, reason: cancelReason },
     });
     await completeJob(job.id);
+
+    return;
+  }
+
+  if (await holdForDemoVoice({ email, conversation })) {
+    await rescheduleJob({ jobId: job.id, delaySeconds: DEMO_VOICE_WAIT_SECONDS });
 
     return;
   }

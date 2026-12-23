@@ -1,6 +1,7 @@
 import { NextResponse } from 'next/server';
 import * as z from 'zod';
 import { unauthorized } from '@/libs/ApiAuth';
+import { alertDemoNotBuilt } from '@/libs/DemoAlerts';
 import { Env } from '@/libs/Env';
 import { isFunnelCaller } from '@/libs/FunnelAuth';
 import { createFunnelDemo } from '@/libs/FunnelDemos';
@@ -20,5 +21,11 @@ export const POST = async (request: Request) => {
     return NextResponse.json(z.treeifyError(parse.error), { status: 422 });
   }
 
-  return NextResponse.json(await createFunnelDemo(parse.data), { status: 201 });
+  try {
+    return NextResponse.json(await createFunnelDemo(parse.data), { status: 201 });
+  } catch (error) {
+    await alertDemoNotBuilt({ company: parse.data.company, error });
+
+    throw error;
+  }
 };

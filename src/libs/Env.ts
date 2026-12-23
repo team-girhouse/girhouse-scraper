@@ -45,6 +45,10 @@ export const Env = createEnv({
     // ElevenLabs: Gianmarco's cloned voice, for the demos he narrates
     ELEVENLABS_API_KEY: z.string().min(1).optional(),
     ELEVENLABS_VOICE_ID: z.string().min(1).optional(),
+    // The "Girhouse Bot" ClickUp user, who writes to the team when a demo has a problem
+    CLICKUP_BOT_TOKEN: z.string().min(1).optional(),
+    // The ClickUp user who gets those messages: Gianmarco, unless set
+    CLICKUP_ALERT_USER_ID: z.string().min(1).default('48305099'),
     APIFY_API_TOKEN: z.string().min(1).optional(),
     PROSPEO_API_KEY: z.string().min(1).optional(),
     MILLIONVERIFIER_API_KEY: z.string().min(1).optional(),
@@ -101,6 +105,8 @@ export const Env = createEnv({
     GEMINI_API_KEY: process.env.GEMINI_API_KEY,
     ELEVENLABS_API_KEY: process.env.ELEVENLABS_API_KEY,
     ELEVENLABS_VOICE_ID: process.env.ELEVENLABS_VOICE_ID,
+    CLICKUP_BOT_TOKEN: process.env.CLICKUP_BOT_TOKEN,
+    CLICKUP_ALERT_USER_ID: process.env.CLICKUP_ALERT_USER_ID,
     APIFY_API_TOKEN: process.env.APIFY_API_TOKEN,
     PROSPEO_API_KEY: process.env.PROSPEO_API_KEY,
     MILLIONVERIFIER_API_KEY: process.env.MILLIONVERIFIER_API_KEY,

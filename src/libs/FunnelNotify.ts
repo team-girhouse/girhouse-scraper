@@ -43,7 +43,7 @@ const findEvent = async (conversationId: string, type: string) =>
  * Hands a funnel demo whose video is done to GHL, once: the link goes in the contact's
  * "Link demo" field and the funnel's tag starts the workflow that sends it on WhatsApp.
  * The opportunity's "Demo Inviata" box is ticked when the setting pipeline is configured.
- * Demos that did not come from a funnel are left alone.
+ * Demos that did not come from a funnel, or whose video is not fully voiced, are left alone.
  * @param demoId The demo whose video is done.
  */
 const notifyFunnelDemo = async (demoId: string) => {
@@ -55,7 +55,7 @@ const notifyFunnelDemo = async (demoId: string) => {
     : undefined;
   const contactId = conversation?.ghlContactId;
 
-  if (!demo || !conversation || !contactId || !isGhlConfigured()) {
+  if (demo?.vsl?.voice !== 'ready' || !conversation || !contactId || !isGhlConfigured()) {
     return;
   }
 

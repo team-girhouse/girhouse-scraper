@@ -261,8 +261,7 @@ export const createFunnelDemo = async (request: FunnelDemoRequest) => {
 };
 
 /**
- * Tells whether a demo's video is ready to send: voiced, or given up on so the page types the
- * lines instead.
+ * Tells whether a demo's video is ready to send, which is only once every line is voiced.
  * @param slug The demo's slug.
  * @returns The link and whether it is ready, or null when there is no such demo.
  */
@@ -275,5 +274,5 @@ export const getFunnelDemoStatus = async (slug: string) => {
 
   const voice = demo.vsl?.voice ?? 'pending';
 
-  return { slug: demo.slug, url: demoUrl(demo.slug), voice, ready: voice !== 'pending' };
+  return { slug: demo.slug, url: demoUrl(demo.slug), voice, ready: voice === 'ready' };
 };
