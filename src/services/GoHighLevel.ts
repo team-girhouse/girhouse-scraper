@@ -45,6 +45,10 @@ const upsertContactSchema = z.object({ contact: z.object({ id: z.string() }) });
 
 const appointmentSchema = z.object({ id: z.string() });
 
+const contactTagsSchema = z.object({
+  contact: z.object({ tags: z.array(z.string()).default([]) }),
+});
+
 const duplicateContactSchema = z.object({ contact: z.object({ id: z.string() }).nullish() });
 
 const opportunitySchema = z.object({ opportunity: z.object({ id: z.string() }) });
@@ -127,7 +131,7 @@ export const isDemoCompletedFieldConfigured = () =>
  * @param options.path The API path.
  * @param options.family Which API family the path belongs to, for the version header.
  * @param options.body The JSON body, sent as a POST unless another method is given.
- * @param options.method The HTTP method, when the body goes with a PUT.
+ * @param options.method The HTTP method, when the body goes with a PUT or a DELETE.
  * @returns The parsed JSON response.
  * @throws {Error} When the token is missing or GHL rejects the request.
  */
@@ -135,7 +139,7 @@ const request = async (options: {
   path: string;
   family: keyof typeof API_VERSIONS;
   body?: Record<string, unknown>;
-  method?: 'PUT';
+  method?: 'PUT' | 'DELETE';
 }): Promise<unknown> => {
   const token = requireEnv('GHL_API_TOKEN', Env.GHL_API_TOKEN);
 
@@ -318,6 +322,35 @@ export const setContactCustomFields = async (
  */
 export const addContactTags = async (contactId: string, tags: string[]) => {
   await request({ path: `/contacts/${contactId}/tags`, family: 'contacts', body: { tags } });
+};
+
+/**
+ * Reads the tags of a contact.
+ * @param contactId The GHL contact.
+ * @returns Its tags.
+ * @throws {Error} When GHL is not configured or rejects the request.
+ */
+export const getContactTags = async (contactId: string) => {
+  const { contact } = contactTagsSchema.parse(
+    await request({ path: `/contacts/${contactId}`, family: 'contacts' }),
+  );
+
+  return contact.tags;
+};
+
+/**
+ * Takes tags off a contact, keeping the others.
+ * @param contactId The GHL contact.
+ * @param tags The tags to take off.
+ * @throws {Error} When GHL is not configured or rejects the request.
+ */
+export const removeContactTags = async (contactId: string, tags: string[]) => {
+  await request({
+    path: `/contacts/${contactId}/tags`,
+    family: 'contacts',
+    method: 'DELETE',
+    body: { tags },
+  });
 };
 
 /**

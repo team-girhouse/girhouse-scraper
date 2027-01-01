@@ -4,12 +4,15 @@ import {
   addContactTags,
   findPipelineOpportunity,
   getContactFieldIds,
+  getContactTags,
   isDemoSentFieldConfigured,
   isGhlConfigured,
   markOpportunityDemoSent,
+  removeContactTags,
   setContactCustomFields,
   toCustomFieldValues,
 } from '@/services/GoHighLevel';
+import { getAutomationSettings } from './AutomationSettings';
 import { logEvent } from './Conversations';
 import { db } from './DB';
 import { demoUrl } from './DemoLinks';
@@ -24,6 +27,46 @@ const LINK_FIELD = 'contact.link_demo';
  * @returns The tag.
  */
 export const funnelReadyTag = (funnel: string) => `demo-${funnel.toLowerCase()}-pronta`;
+
+/**
+ * Works out how a contact's tags must change for WA Hub to write to it from one number: it
+ * sends from the number in the `wa: +…` tag, and without one it may pick another number.
+ * @param tags The contact's tags.
+ * @param number The WhatsApp number to send from, e.g. `+393331234567`.
+ * @returns The tags to take off and the ones to add.
+ */
+export const senderTagChanges = (tags: string[], number: string) => {
+  const wanted = `wa: ${number}`;
+  const current = tags.filter((tag) => /^wa:\s*\+?\d+$/iu.test(tag.trim()));
+
+  return {
+    remove: current.filter((tag) => tag !== wanted),
+    add: current.includes(wanted) ? [] : [wanted],
+  };
+};
+
+/**
+ * Makes WA Hub write to a contact from the company's WhatsApp number, the one demos show.
+ * @param contactId The GHL contact.
+ * @param organizationId The organization whose number is used.
+ */
+const setSenderNumber = async (contactId: string, organizationId: string) => {
+  const { whatsappBusinessNumber } = await getAutomationSettings(organizationId);
+
+  if (!whatsappBusinessNumber) {
+    return;
+  }
+
+  const { remove, add } = senderTagChanges(await getContactTags(contactId), whatsappBusinessNumber);
+
+  if (remove.length > 0) {
+    await removeContactTags(contactId, remove);
+  }
+
+  if (add.length > 0) {
+    await addContactTags(contactId, add);
+  }
+};
 
 /**
  * Reads an event of a conversation.
@@ -74,6 +117,8 @@ const notifyFunnelDemo = async (demoId: string) => {
   }
 
   await setContactCustomFields(contactId, fields);
+  // Before the tag that starts the workflow, which sends at once
+  await setSenderNumber(contactId, demo.organizationId);
   await addContactTags(contactId, [funnelReadyTag(funnel)]);
 
   if (isDemoSentFieldConfigured()) {
